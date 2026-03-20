@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python scrape_numbeo.py)",
+      "Bash(python3 scrape_numbeo.py)",
+      "Bash(ls -lh \"/home/trevor/Documents/ClaudeCode/Finance HTML App\"/col-index*.json)",
+      "/permissions add-edit \"fire-app/**\"",
+      "/permissions add-bash \"fire-app/**\"",
+      "Bash(find /home/trevor/Documents/ClaudeCode -type f -iname *federal* -o -iname *state*tax* -o -iname *state*)",
+      "Bash(find /home/trevor/Documents/ClaudeCode -type f ! -path */.*)",
+      "Bash(where node:*)",
+      "Bash(where npx:*)",
+      "Bash(where powershell:*)"
+    ]
+  },
+  "outputStyle": "default"
+}

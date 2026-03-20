@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FIRE Calculator - Financial Independence, Retire Early</title>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/components.css">
+  <link rel="stylesheet" href="styles/animations.css">
+  <link rel="stylesheet" href="styles/gamification.css">
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75'>🔥</text></svg>">
+</head>
+<body>
+  <div class="app-layout">
+
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="app-logo">
+          <span class="logo-flame">🔥</span>
+          <span class="logo-text">FIRE</span>
+        </div>
+      </div>
+
+      <div class="header-center">
+        <h1 class="app-title">Financial Independence, Retire Early</h1>
+      </div>
+
+      <div class="header-right">
+        <div class="header-level" id="header-level">
+          <span class="level-badge">Level <span id="level-number">1</span></span>
+          <div class="xp-bar-container">
+            <div class="xp-bar" id="xp-bar"></div>
+          </div>
+        </div>
+
+        <div class="header-streak" id="header-streak">
+          <span class="streak-icon">🔥</span>
+          <span class="streak-number" id="streak-count">0</span>
+        </div>
+
+        <button class="btn-icon" id="sound-toggle" title="Toggle sound">
+          <span>🔊</span>
+        </button>
+
+        <button class="btn-icon" id="theme-toggle" title="Toggle dark mode">
+          <span>🌙</span>
+        </button>
+
+        <button class="btn-icon" id="motion-toggle" title="Toggle motion">
+          <span>✨</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- NAVIGATION SIDEBAR -->
+    <nav class="app-nav">
+      <button class="nav-btn active" data-page="sandbox">
+        <span class="nav-icon">🎮</span>
+        <span class="nav-label">FIRE Sandbox</span>
+      </button>
+      <button class="nav-btn" data-page="income">
+        <span class="nav-icon">💰</span>
+        <span class="nav-label">Income & Expenses</span>
+      </button>
+      <button class="nav-btn" data-page="assets">
+        <span class="nav-icon">📈</span>
+        <span class="nav-label">Assets</span>
+      </button>
+      <button class="nav-btn" data-page="liabilities">
+        <span class="nav-icon">💳</span>
+        <span class="nav-label">Liabilities</span>
+      </button>
+      <button class="nav-btn" data-page="retirement">
+        <span class="nav-icon">🏗️</span>
+        <span class="nav-label">Retirement Builder</span>
+      </button>
+    </nav>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="main-content">
+
+      <!-- QUIZ OVERLAY (global) -->
+      <div class="quiz-overlay" id="quiz-overlay" hidden>
+        <div class="quiz-card">
+          <div class="quiz-header">
+            <h2>Discover Your FIRE Type</h2>
+            <button class="btn-icon quiz-close" id="quiz-close">✕</button>
+          </div>
+          <div class="quiz-progress">
+            <div class="progress-dots" id="quiz-progress"></div>
+          </div>
+          <div class="quiz-container">
+            <div class="quiz-question" id="quiz-question"></div>
+            <div class="quiz-answers" id="quiz-answers"></div>
+          </div>
+          <div class="quiz-actions">
+            <button class="btn-secondary" id="quiz-skip">Skip Quiz</button>
+          </div>
+          <div class="quiz-results" id="quiz-results" hidden>
+            <div class="results-content"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PAGE: FIRE SANDBOX ==================== -->
+      <div class="page active" id="page-sandbox">
+
+        <!-- DASHBOARD -->
+        <section class="dashboard" id="dashboard">
+          <div class="metrics-grid">
+            <div class="metric-card highlight">
+              <div class="metric-label">Years to FIRE</div>
+              <div class="metric-value" id="metric-time-to-fire">--</div>
+              <div class="metric-detail" id="metric-fire-date">Target: --</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Total Assets</div>
+              <div class="metric-value" id="metric-total-assets">$0</div>
+              <div class="metric-detail" id="metric-assets-detail">Invested</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Total Liabilities</div>
+              <div class="metric-value" id="metric-total-liabilities">$0</div>
+              <div class="metric-detail" id="metric-liabilities-detail">Outstanding</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Net Worth</div>
+              <div class="metric-value" id="metric-net-worth">$0</div>
+              <div class="metric-detail" id="metric-net-worth-detail">Current</div>
+            </div>
+          </div>
+
+          <div class="readiness-section">
+            <div class="readiness-score" id="readiness-score">
+              <div class="score-flame">🔥</div>
+              <div class="score-content">
+                <div class="score-label">FIRE Readiness Score</div>
+                <div class="score-percentage" id="readiness-percentage">0%</div>
+                <div class="score-bar">
+                  <div class="score-fill" id="readiness-fill"></div>
+                </div>
+                <div class="score-text" id="readiness-text">Keep building!</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- YOUR FIRE STORY -->
+        <section class="fire-story" id="fire-story">
+          <h2>Your FIRE Story</h2>
+          <div class="story-short" id="story-short">
+            <p>Start entering your financial data to see your personalized FIRE journey...</p>
+          </div>
+          <details class="story-timeline-container">
+            <summary>View Timeline</summary>
+            <div class="story-timeline" id="story-timeline"></div>
+          </details>
+        </section>
+
+        <!-- NET WORTH PROJECTION CHART -->
+        <section class="chart-section">
+          <h2>Net Worth Projection</h2>
+          <div class="chart-container" id="chart-projection">
+            <svg></svg>
+          </div>
+        </section>
+
+        <!-- SECONDARY CHARTS - TABBED -->
+        <section class="chart-section">
+          <h2>Analysis & Insights</h2>
+          <div class="chart-tabs">
+            <button class="tab tab-active" data-tab="sensitivity">Sensitivity</button>
+            <button class="tab" data-tab="spending">Spending Impact</button>
+            <button class="tab" data-tab="milestones">Milestones</button>
+            <button class="tab" data-tab="allocation">Allocation</button>
+            <button class="tab" data-tab="debt">Debt Payoff</button>
+            <button class="tab" data-tab="monte-carlo">Monte Carlo</button>
+          </div>
+          <div class="tab-content tab-content-active" data-tab="sensitivity">
+            <div class="chart-container" id="chart-savings-sensitivity"><svg></svg></div>
+          </div>
+          <div class="tab-content" data-tab="spending">
+            <div class="chart-container" id="chart-spending-impact"><svg></svg></div>
+          </div>
+          <div class="tab-content" data-tab="milestones">
+            <div class="chart-container" id="chart-milestones"><svg></svg></div>
+          </div>
+          <div class="tab-content" data-tab="allocation">
+            <div class="chart-container" id="chart-allocation"><svg></svg></div>
+          </div>
+          <div class="tab-content" data-tab="debt">
+            <div class="chart-container" id="chart-debt-payoff"><svg></svg></div>
+          </div>
+          <div class="tab-content" data-tab="monte-carlo">
+            <div class="chart-container" id="chart-monte-carlo"><svg></svg></div>
+          </div>
+        </section>
+
+        <!-- FIRE PLAYGROUND -->
+        <section class="fire-playground" id="fire-playground">
+          <h2>FIRE Playground</h2>
+          <div class="playground-tabs">
+            <button class="tab tab-active" data-playground-tab="sliders">Sliders</button>
+            <button class="tab" data-playground-tab="scenarios">Scenarios</button>
+            <button class="tab" data-playground-tab="challenges">Challenges</button>
+          </div>
+          <div class="playground-content tab-content-active" data-playground-tab="sliders">
+            <div class="sliders-grid" id="playground-sliders"></div>
+            <div class="playground-feedback" id="playground-feedback"></div>
+          </div>
+          <div class="playground-content" data-playground-tab="scenarios">
+            <div class="scenarios-grid" id="scenarios-grid"></div>
+          </div>
+          <div class="playground-content" data-playground-tab="challenges">
+            <div class="challenges-grid" id="challenges-grid"></div>
+          </div>
+        </section>
+
+        <!-- FIRE VARIANT COMPARISON -->
+        <section class="variant-comparison" id="variant-comparison">
+          <h2>FIRE Variant Comparison</h2>
+          <div class="variants-comparison-grid" id="variants-comparison-grid"></div>
+        </section>
+
+        <!-- QUESTS -->
+        <section class="quests-panel" id="quests-panel">
+          <h2>Quests</h2>
+          <div class="quest-filters">
+            <button class="btn-secondary btn-sm active" data-quest-filter="active">Active</button>
+            <button class="btn-secondary btn-sm" data-quest-filter="completed">Completed</button>
+          </div>
+          <div class="quests-list" id="quests-list"></div>
+        </section>
+
+        <!-- TROPHY CASE -->
+        <section class="trophy-case" id="trophy-case">
+          <h2>Achievement Badges</h2>
+          <div class="badge-grid" id="badge-grid"></div>
+        </section>
+
+        <!-- PROGRESS TRACKER -->
+        <section class="progress-tracker" id="progress-tracker">
+          <h2>Progress Since Last Visit</h2>
+          <div class="progress-cards" id="progress-cards"></div>
+        </section>
+      </div>
+
+      <!-- ==================== PAGE: INCOME & EXPENSES ==================== -->
+      <div class="page" id="page-income">
+        <div class="page-header">
+          <h1>Income & Expenses</h1>
+          <p class="page-subtitle">Track your earnings and spending to calculate your savings rate.</p>
+        </div>
+
+        <div class="page-grid">
+          <!-- Income Card -->
+          <div class="page-card">
+            <h2>💰 Income</h2>
+            <div class="page-card-body">
+              <div class="input-group">
+                <label for="input-income-gross">Gross Annual Income</label>
+                <input type="number" id="input-income-gross" class="input-field" placeholder="$100,000" min="0" step="1000">
+              </div>
+              <div class="input-group">
+                <label for="input-income-net">Net Monthly Income</label>
+                <input type="number" id="input-income-net" class="input-field" placeholder="$5,000" min="0" step="100">
+              </div>
+              <div class="input-group">
+                <label for="input-income-frequency">Pay Frequency</label>
+                <select id="input-income-frequency" class="select-field">
+                  <option value="monthly">Monthly</option>
+                  <option value="biweekly">Biweekly</option>
+                  <option value="weekly">Weekly</option>
+                  <option value="annual">Annual</option>
+                </select>
+              </div>
+              <div class="slider-group">
+                <label for="input-income-raise">Expected Annual Raise</label>
+                <div class="slider-with-value">
+                  <input type="range" id="input-income-raise" class="slider-field" min="0" max="10" step="0.5" value="2">
+                  <span class="slider-value"><span id="value-income-raise">2</span>%</span>
+                </div>
+              </div>
+              <div class="input-group">
+                <label for="input-income-other">Other Annual Income</label>
+                <input type="number" id="input-income-other" class="input-field" placeholder="$0" min="0" step="1000">
+              </div>
+            </div>
+          </div>
+
+          <!-- Spending Card -->
+          <div class="page-card">
+            <h2>💸 Spending</h2>
+            <div class="page-card-body">
+              <div class="input-group">
+                <label for="input-spending-essential">Monthly Essential Expenses</label>
+                <input type="number" id="input-spending-essential" class="input-field" placeholder="$2,000" min="0" step="100">
+              </div>
+              <div class="input-group">
+                <label for="input-spending-discretionary">Monthly Discretionary Spending</label>
+                <input type="number" id="input-spending-discretionary" class="input-field" placeholder="$800" min="0" step="100">
+              </div>
+              <div class="input-group">
+                <label for="input-spending-annual">Annual One-Time Expenses</label>
+                <input type="number" id="input-spending-annual" class="input-field" placeholder="$2,400" min="0" step="100">
+              </div>
+              <div class="slider-group">
+                <label for="input-spending-retirement-rate">Retirement Spending Rate</label>
+                <div class="slider-with-value">
+                  <input type="range" id="input-spending-retirement-rate" class="slider-field" min="50" max="120" step="5" value="80">
+                  <span class="slider-value"><span id="value-spending-retirement-rate">80</span>%</span>
+                </div>
+                <div class="helper-text">% of current spending in retirement</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PAGE: ASSETS ==================== -->
+      <div class="page" id="page-assets">
+        <div class="page-header">
+          <h1>Assets</h1>
+          <p class="page-subtitle">Enter your current balances and annual contributions.</p>
+        </div>
+
+        <div class="page-grid">
+          <!-- Retirement Accounts -->
+          <div class="page-card">
+            <h2>🏦 Retirement Accounts</h2>
+            <div class="page-card-body">
+              <div class="input-group">
+                <label for="input-assets-401k">401(k) Balance</label>
+                <input type="number" id="input-assets-401k" class="input-field" placeholder="$0" min="0" step="1000">
+              </div>
+              <div class="input-group">
+                <label for="input-assets-roth">Roth IRA Balance</label>
+                <input type="number" id="input-assets-roth" class="input-field" placeholder="$0" min="0" step="1000">
+              </div>
+              <div class="input-group">
+                <label for="input-assets-trad-ira">Traditional IRA Balance</label>
+                <input type="number" id="input-assets-trad-ira" class="input-field" placeholder="$0" min="0" step="1000">
+              </div>
+            </div>
+          </div>
+
+          <!-- Other Assets -->
+          <div class="page-card">
+            <h2>💎 Other Assets</h2>
+            <div class="page-card-body">
+              <div class="input-group">
+                <label for="input-assets-taxable">Taxable Brokerage</label>
+                <input type="number" id="input-assets-taxable" class="input-field" placeholder="$0" min="0" step="1000">
+              </div>
+              <div class="input-group">
+                <label for="input-assets-cash">Cash / Emergency Fund</label>
+                <input type="number" id="input-assets-cash" class="input-field" placeholder="$0" min="0" step="1000">
+              </div>
+              <div class="input-group">
+                <label for="input-assets-home">Home Equity</label>
+                <input type="number" id="input-assets-home" class="input-field" placeholder="$0" min="0" step="1000">
+              </div>
+              <div class="input-group">
+                <label for="input-assets-other">Other Assets</label>
+                <input type="number" id="input-assets-other" class="input-field" placeholder="$0" min="0" step="1000">
+              </div>
+            </div>
+          </div>
+
+          <!-- Annual Contributions -->
+          <div class="page-card">
+            <h2>📥 Annual Contributions</h2>
+            <div class="page-card-body">
+              <div class="input-group">
+                <label for="input-assets-contrib-401k">401(k) Annual Contribution</label>
+                <input type="number" id="input-assets-contrib-401k" class="input-field" placeholder="$23,500" min="0" step="500">
+              </div>
+              <div class="input-group">
+                <label for="input-assets-contrib-roth">Roth IRA Annual Contribution</label>
+                <input type="number" id="input-assets-contrib-roth" class="input-field" placeholder="$7,000" min="0" step="500">
+              </div>
+              <div class="input-group">
+                <label for="input-assets-contrib-taxable">Taxable Brokerage Annual Contribution</label>
+                <input type="number" id="input-assets-contrib-taxable" class="input-field" placeholder="$0" min="0" step="500">
+              </div>
+              <div class="input-group">
+                <label for="input-assets-employer-match">Employer 401(k) Match %</label>
+                <input type="number" id="input-assets-employer-match" class="input-field" placeholder="0" min="0" max="100" step="0.5">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PAGE: LIABILITIES ==================== -->
+      <div class="page" id="page-liabilities">
+        <div class="page-header">
+          <h1>Liabilities</h1>
+          <p class="page-subtitle">Track your debts and repayment progress.</p>
+        </div>
+
+        <div class="page-grid">
+          <!-- Mortgage -->
+          <div class="page-card">
+            <h2>🏠 Mortgage</h2>
+            <div class="page-card-body">
+              <div class="input-group">
+                <label for="input-liabilities-mortgage-balance">Balance</label>
+                <input type="number" id="input-liabilities-mortgage-balance" class="input-field" placeholder="$0" min="0" step="1000">
+              </div>
+              <div class="input-group">
+                <label for="input-liabilities-mortgage-rate">Interest Rate (%)</label>
+                <input type="number" id="input-liabilities-mortgage-rate" class="input-field" placeholder="0" min="0" max="20" step="0.1">
+              </div>
+              <div class="input-group">
+                <label for="input-liabilities-mortgage-payment">Monthly Payment</label>
+                <input type="number" id="input-liabilities-mortgage-payment" class="input-field" placeholder="$0" min="0" step="100">
+              </div>
+            </div>
+          </div>
+
+          <!-- Student Loans -->
+          <div class="page-card">
+            <h2>🎓 Student Loans</h2>
+            <div class="page-card-body">
+              <div class="input-group">
+                <label for="input-liabilities-student-balance">Balance</label>
+                <input type="number" id="input-liabilities-student-balance" class="input-field" placeholder="$0" min="0" step="1000">
+              </div>
+              <div class="input-group">
+                <label for="input-liabilities-student-rate">Interest Rate (%)</label>
+                <input type="number" id="input-liabilities-student-rate" class="input-field" placeholder="0" min="0" max="20" step="0.1">
+              </div>
+              <div class="input-group">
+                <label for="input-liabilities-student-payment">Monthly Payment</label>
+                <input type="number" id="input-liabilities-student-payment" class="input-field" placeholder="$0" min="0" step="100">
+              </div>
+            </div>
+          </div>
+
+          <!-- Other Debts -->
+          <div class="page-card">
+            <h2>🚗 Other Debts</h2>
+            <div class="page-card-body">
+              <div class="input-group">
+                <label for="input-liabilities-auto-balance">Auto Loan Balance</label>
+                <input type="number" id="input-liabilities-auto-balance" class="input-field" placeholder="$0" min="0" step="1000">
+              </div>
+              <div class="input-group">
+                <label for="input-liabilities-auto-payment">Auto Loan Monthly Payment</label>
+                <input type="number" id="input-liabilities-auto-payment" class="input-field" placeholder="$0" min="0" step="100">
+              </div>
+              <div class="input-group">
+                <label for="input-liabilities-credit-card">Credit Card Balance</label>
+                <input type="number" id="input-liabilities-credit-card" class="input-field" placeholder="$0" min="0" step="100">
+              </div>
+              <div class="input-group">
+                <label for="input-liabilities-other">Other Debts</label>
+                <input type="number" id="input-liabilities-other" class="input-field" placeholder="$0" min="0" step="1000">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PAGE: RETIREMENT BUILDER ==================== -->
+      <div class="page" id="page-retirement">
+        <div class="page-header">
+          <h1>Retirement Builder</h1>
+          <p class="page-subtitle">Configure your FIRE strategy, assumptions, and compare locations.</p>
+        </div>
+
+        <div class="page-grid">
+          <!-- FIRE Type Selector -->
+          <div class="page-card">
+            <h2>🔥 Your FIRE Type</h2>
+            <div class="page-card-body">
+              <div class="variant-cards-grid">
+                <div class="variant-card" data-variant="lean">
+                  <div class="variant-icon">🍃</div>
+                  <div class="variant-name">Lean</div>
+                  <div class="variant-desc">Minimal spending, max savings</div>
+                </div>
+                <div class="variant-card" data-variant="regular">
+                  <div class="variant-icon">📊</div>
+                  <div class="variant-name">Regular</div>
+                  <div class="variant-desc">Balanced approach</div>
+                </div>
+                <div class="variant-card" data-variant="fat">
+                  <div class="variant-icon">🎯</div>
+                  <div class="variant-name">Fat</div>
+                  <div class="variant-desc">Comfortable lifestyle</div>
+                </div>
+                <div class="variant-card" data-variant="barista">
+                  <div class="variant-icon">☕</div>
+                  <div class="variant-name">Barista</div>
+                  <div class="variant-desc">Semi-retirement work</div>
+                </div>
+                <div class="variant-card" data-variant="coast">
+                  <div class="variant-icon">🌊</div>
+                  <div class="variant-name">Coast</div>
+                  <div class="variant-desc">Coast to FIRE</div>
+                </div>
+              </div>
+              <button class="btn-primary btn-full" id="btn-quiz">Discover Your FIRE Type</button>
+            </div>
+          </div>
+
+          <!-- Assumptions -->
+          <div class="page-card">
+            <h2>⚙️ Assumptions</h2>
+            <div class="page-card-body">
+              <div class="slider-group">
+                <label for="input-assumptions-return">Annual Investment Return</label>
+                <div class="slider-with-value">
+                  <input type="range" id="input-assumptions-return" class="slider-field" min="1" max="15" step="0.5" value="7">
+                  <span class="slider-value"><span id="value-assumptions-return">7</span>%</span>
+                </div>
+              </div>
+              <div class="slider-group">
+                <label for="input-assumptions-swr">Safe Withdrawal Rate (SWR)</label>
+                <div class="slider-with-value">
+                  <input type="range" id="input-assumptions-swr" class="slider-field" min="2" max="6" step="0.1" value="4">
+                  <span class="slider-value"><span id="value-assumptions-swr">4</span>%</span>
+                </div>
+                <div class="helper-text">Annual withdrawal from retirement funds</div>
+              </div>
+              <div class="slider-group">
+                <label for="input-assumptions-inflation">Annual Inflation Rate</label>
+                <div class="slider-with-value">
+                  <input type="range" id="input-assumptions-inflation" class="slider-field" min="0" max="8" step="0.5" value="3">
+                  <span class="slider-value"><span id="value-assumptions-inflation">3</span>%</span>
+                </div>
+              </div>
+              <div class="slider-group">
+                <label for="input-assumptions-tax-rate">Retirement Tax Rate</label>
+                <div class="slider-with-value">
+                  <input type="range" id="input-assumptions-tax-rate" class="slider-field" min="0" max="40" step="1" value="15">
+                  <span class="slider-value"><span id="value-assumptions-tax-rate">15</span>%</span>
+                </div>
+              </div>
+              <div class="input-group">
+                <label for="input-assumptions-current-age">Current Age</label>
+                <input type="number" id="input-assumptions-current-age" class="input-field" placeholder="30" min="18" max="100" step="1">
+              </div>
+              <div class="input-group">
+                <label for="input-assumptions-target-age">Target Retirement Age</label>
+                <input type="number" id="input-assumptions-target-age" class="input-field" placeholder="55" min="18" max="120" step="1">
+              </div>
+            </div>
+          </div>
+
+          <!-- Display Toggle -->
+          <div class="page-card">
+            <h2>🎛️ Display Settings</h2>
+            <div class="page-card-body">
+              <div class="display-toggle">
+                <label class="toggle-label">
+                  <span>Display in:</span>
+                  <div class="toggle-group">
+                    <label class="toggle-option">
+                      <input type="radio" name="display-mode" value="real" checked>
+                      <span>Current Dollars</span>
+                    </label>
+                    <label class="toggle-option">
+                      <input type="radio" name="display-mode" value="nominal">
+                      <span>Nominal Dollars</span>
+                    </label>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Location Comparison (full width below cards) -->
+        <section class="location-comparison" id="location-comparison">
+          <h2>Cost of Living Comparison</h2>
+          <p style="color:var(--text-secondary);margin-bottom:1rem">Compare 534 cities worldwide. See how relocating changes your FIRE timeline.</p>
+
+          <div class="location-filters" id="location-filters">
+            <button class="btn-secondary btn-sm active" data-region="all">All</button>
+            <button class="btn-secondary btn-sm" data-region="us">United States</button>
+            <button class="btn-secondary btn-sm" data-region="canada">Canada</button>
+            <button class="btn-secondary btn-sm" data-region="europe">Europe</button>
+            <button class="btn-secondary btn-sm" data-region="asia">Asia</button>
+            <button class="btn-secondary btn-sm" data-region="latam">Latin America</button>
+            <button class="btn-secondary btn-sm" data-region="other">Other</button>
+          </div>
+
+          <div class="location-inputs">
+            <div class="location-selector">
+              <label for="current-location">Current Location:</label>
+              <div class="location-search-wrap">
+                <input type="text" id="current-location" class="input-field" placeholder="Search city..." autocomplete="off">
+                <div class="location-dropdown" id="current-location-dropdown"></div>
+              </div>
+              <div class="location-selected" id="current-location-selected"></div>
+            </div>
+            <div class="location-selector">
+              <label for="retirement-location">Retirement Location:</label>
+              <div class="location-search-wrap">
+                <input type="text" id="retirement-location" class="input-field" placeholder="Search city..." autocomplete="off">
+                <div class="location-dropdown" id="retirement-location-dropdown"></div>
+              </div>
+              <div class="location-selected" id="retirement-location-selected"></div>
+            </div>
+          </div>
+
+          <div class="location-results" id="location-results"></div>
+        </section>
+
+        <!-- Document Upload -->
+        <section class="page-card" style="margin-top: 1.5rem;">
+          <h2>📄 Documents</h2>
+          <div class="page-card-body">
+            <div class="drop-zone" id="drop-zone">
+              <div class="drop-zone-content">
+                <div class="drop-zone-icon">📁</div>
+                <p>Drag PDF or CSV files here</p>
+                <p class="helper-text">or click to browse</p>
+              </div>
+              <input type="file" id="file-input" class="file-input-hidden" accept=".pdf,.csv" hidden>
+            </div>
+            <div class="upload-history" id="upload-history"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- FOOTER (always visible) -->
+      <footer class="app-footer">
+        <div class="footer-content">
+          <div class="footer-actions">
+            <button class="btn-secondary btn-sm" id="btn-export-pdf">📥 Export PDF</button>
+            <button class="btn-secondary btn-sm" id="btn-export-csv">📊 Export CSV</button>
+            <button class="btn-secondary btn-sm" id="btn-share-url">🔗 Share URL</button>
+          </div>
+          <div class="footer-info">
+            <p class="privacy-notice">🔒 All data is stored locally on your device. Nothing is sent to any server.</p>
+          </div>
+        </div>
+      </footer>
+
+    </main>
+
+  </div>
+
+  <!-- MODALS -->
+
+  <!-- Level-Up Celebration Modal -->
+  <div class="modal-overlay" id="modal-level-up" hidden>
+    <div class="modal-content modal-celebration">
+      <div class="modal-header">
+        <h2>🎉 Level Up!</h2>
+      </div>
+      <div class="modal-body">
+        <div class="level-animation">
+          <span class="level-big" id="modal-new-level">2</span>
+        </div>
+        <p id="modal-level-message">You've reached Level 2!</p>
+        <div class="modal-rewards">
+          <p>Rewards unlocked:</p>
+          <ul id="modal-level-rewards"></ul>
+        </div>
+      </div>
+      <button class="btn-primary" id="modal-level-close">Continue</button>
+    </div>
+  </div>
+
+  <!-- Milestone Celebration Modal -->
+  <div class="modal-overlay" id="modal-milestone" hidden>
+    <div class="modal-content modal-celebration">
+      <div class="modal-header">
+        <h2>🏆 Milestone Reached!</h2>
+      </div>
+      <div class="modal-body">
+        <p id="modal-milestone-message">You've achieved a major milestone!</p>
+        <div class="milestone-display">
+          <div class="milestone-icon" id="modal-milestone-icon">🚀</div>
+          <div class="milestone-details" id="modal-milestone-details"></div>
+        </div>
+      </div>
+      <button class="btn-primary" id="modal-milestone-close">Celebrate!</button>
+    </div>
+  </div>
+
+  <!-- Badge Unlock Modal -->
+  <div class="modal-overlay" id="modal-badge" hidden>
+    <div class="modal-content modal-celebration">
+      <div class="modal-header">
+        <h2>🏅 Badge Unlocked!</h2>
+      </div>
+      <div class="modal-body">
+        <div class="badge-display">
+          <div class="badge-large" id="modal-badge-icon">🎯</div>
+        </div>
+        <h3 id="modal-badge-name">Badge Name</h3>
+        <p id="modal-badge-description">Badge description goes here</p>
+      </div>
+      <button class="btn-primary" id="modal-badge-close">Awesome!</button>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- CONFETTI CANVAS -->
+  <canvas id="confetti-canvas" class="confetti-canvas" hidden></canvas>
+
+  <!-- LIBRARIES (CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <!-- APP SCRIPTS (order matters) -->
+  <script src="scripts/engine.js"></script>
+  <script src="scripts/theme.js"></script>
+  <script src="scripts/sound.js"></script>
+  <script src="scripts/inputs.js"></script>
+  <script src="scripts/charts.js"></script>
+  <script src="scripts/gamification.js"></script>
+  <script src="scripts/quiz.js"></script>
+  <script src="scripts/score.js"></script>
+  <script src="scripts/story.js"></script>
+  <script src="scripts/playground.js"></script>
+  <script src="scripts/parser.js"></script>
+  <script src="scripts/location.js"></script>
+  <script src="scripts/app.js"></script>
+
+</body>
+</html>

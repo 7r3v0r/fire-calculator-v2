@@ -1,0 +1,8 @@
+[
+  {"id":"optimizer","emoji":"🔧","title":"The Optimizer","prompt":"Find the single change that moves your FIRE date up the most.","reward":25},
+  {"id":"minimalist","emoji":"🧘","title":"The Minimalist","prompt":"What's the lowest monthly spending you could retire on in 5 years?","reward":25},
+  {"id":"safety-net","emoji":"🛡️","title":"The Safety Net","prompt":"What savings rate gives you a 95%+ Monte Carlo success rate?","reward":25},
+  {"id":"speed-run","emoji":"⚡","title":"The Speed Run","prompt":"What combination of changes gets you to FIRE in under 10 years?","reward":40},
+  {"id":"stress-test","emoji":"💪","title":"The Stress Test","prompt":"Apply the worst-case scenario. How much longer until FIRE?","reward":25},
+  {"id":"rebalancer","emoji":"⚖️","title":"The Rebalancer","prompt":"What asset allocation gives you the best risk-adjusted timeline?","reward":25}
+]

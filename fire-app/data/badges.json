@@ -1,0 +1,21 @@
+[
+  {"id":"first-spark","name":"First Spark","icon":"🔥","category":"onboarding","condition":"quiz_complete","hint":"Discover your FIRE type","flavor":"Every fire starts with a spark."},
+  {"id":"number-cruncher","name":"Number Cruncher","icon":"📊","category":"onboarding","condition":"all_inputs_filled","hint":"Tell me everything","flavor":"Data is the fuel of financial freedom."},
+  {"id":"paper-trail","name":"Paper Trail","icon":"📄","category":"onboarding","condition":"first_upload","hint":"Let the machines do the reading","flavor":"Your documents tell a story."},
+  {"id":"fortune-teller","name":"Fortune Teller","icon":"🔮","category":"onboarding","condition":"first_monte_carlo","hint":"See a thousand futures","flavor":"A thousand possibilities, one destiny."},
+  {"id":"know-your-number","name":"Know Your Number","icon":"🎯","category":"onboarding","condition":"view_fire_number","hint":"What's THE number?","flavor":"The number that changes everything."},
+  {"id":"six-figures","name":"Six Figures","icon":"💯","category":"milestone","condition":"net_worth_100k","hint":"The first big milestone","flavor":"Welcome to the six-figure club."},
+  {"id":"half-mountain","name":"Half Mountain","icon":"🏔️","category":"milestone","condition":"fire_50_percent","hint":"Halfway up the mountain","flavor":"The view's getting better from up here."},
+  {"id":"coast-captain","name":"Coast Captain","icon":"🌊","category":"milestone","condition":"coast_fire_reached","hint":"Smooth sailing from here","flavor":"The wind is at your back."},
+  {"id":"fully-stoked","name":"Fully Stoked","icon":"🔥","category":"milestone","condition":"fire_number_reached","hint":"The big one","flavor":"Financial independence achieved."},
+  {"id":"fifty-percent-club","name":"The 50% Club","icon":"💪","category":"milestone","condition":"savings_rate_50","hint":"Half of everything you make","flavor":"You save more than you spend."},
+  {"id":"safety-net","name":"Safety Net","icon":"🛡️","category":"milestone","condition":"emergency_fund_6mo","hint":"Six months of sleep-well money","flavor":"Six months of breathing room."},
+  {"id":"debt-slayer","name":"Debt Slayer","icon":"⚔️","category":"milestone","condition":"debt_paid_off","hint":"One less chain","flavor":"Freedom feels lighter."},
+  {"id":"debt-free","name":"Debt Free","icon":"🏆","category":"milestone","condition":"all_debt_zero","hint":"Unburdened","flavor":"Zero debts. Infinite possibilities."},
+  {"id":"week-one","name":"Week One","icon":"📅","category":"engagement","condition":"streak_1_week","hint":"Seven days of focus","flavor":"Consistency is compounding."},
+  {"id":"month-of-fire","name":"Month of Fire","icon":"🔥","category":"engagement","condition":"streak_4_weeks","hint":"Consistency is compounding","flavor":"A month of dedication."},
+  {"id":"quarter-master","name":"Quarter Master","icon":"🌟","category":"engagement","condition":"streak_12_weeks","hint":"Three months strong","flavor":"Discipline becomes habit."},
+  {"id":"year-of-fire","name":"Year of Fire","icon":"👑","category":"engagement","condition":"streak_52_weeks","hint":"A full year. Legendary.","flavor":"A full revolution around the sun."},
+  {"id":"mad-scientist","name":"Mad Scientist","icon":"🧪","category":"engagement","condition":"playground_10_uses","hint":"What if, what if, what if...","flavor":"The lab is your playground."},
+  {"id":"globetrotter","name":"Globetrotter","icon":"🗺️","category":"engagement","condition":"compare_5_locations","hint":"Where in the world will you FIRE?","flavor":"The world is your oyster."}
+]

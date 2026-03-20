@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Income &amp; Expenses - Paycheck Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fafaf9;
+    --card: #ffffff;
+    --border: #e7e5e4;
+    --text: #1c1917;
+    --text-secondary: #57534e;
+    --accent-amber: #f59e0b;
+    --accent-orange: #f97316;
+    --accent-green: #22c55e;
+    --accent-red: #ef4444;
+    --radius-card: 12px;
+    --radius-input: 8px;
+    --section-bg-alt: #faf9f7;
+    --shadow-card: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-card-hover: 0 4px 12px rgba(0,0,0,0.08);
+    --transition: 0.2s ease;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 24px;
+    min-height: 100vh;
+  }
+
+  .page-header {
+    max-width: 1200px;
+    margin: 0 auto 24px;
+  }
+
+  .page-header h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+
+  .page-header p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin-top: 4px;
+  }
+
+  .layout {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 0.65fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+
+  .card-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+    letter-spacing: -0.01em;
+  }
+
+  .card-subtitle {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+  }
+
+  /* Section headers with collapse toggle */
+  .section {
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+    margin-top: 20px;
+  }
+
+  .section:first-child {
+    border-top: none;
+    padding-top: 0;
+    margin-top: 0;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    user-select: none;
+    padding: 4px 0;
+    margin-bottom: 14px;
+  }
+
+  .section-header:hover .section-toggle {
+    background: var(--bg);
+  }
+
+  .section-title-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .section-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .section-hint {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    font-weight: 400;
+    margin-top: 1px;
+  }
+
+  .section-toggle {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: background var(--transition);
+    flex-shrink: 0;
+  }
+
+  .section-toggle svg {
+    width: 16px;
+    height: 16px;
+    color: var(--text-secondary);
+    transition: transform 0.25s ease;
+  }
+
+  .section.collapsed .section-toggle svg {
+    transform: rotate(-90deg);
+  }
+
+  .section-body {
+    overflow: hidden;
+    transition: max-height 0.3s ease, opacity 0.2s ease;
+    max-height: 2000px;
+    opacity: 1;
+  }
+
+  .section.collapsed .section-body {
+    max-height: 0;
+    opacity: 0;
+  }
+
+  /* Gross pay area */
+  .gross-pay-input-wrap {
+    position: relative;
+    margin-bottom: 12px;
+  }
+
+  .gross-pay-input-wrap .currency-prefix {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    pointer-events: none;
+  }
+
+  .gross-pay-input {
+    width: 100%;
+    padding: 14px 14px 14px 34px;
+    font-size: 1.5rem;
+    font-weight: 700;
+    font-family: inherit;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-input);
+    background: var(--bg);
+    color: var(--text);
+    transition: border-color var(--transition), box-shadow var(--transition);
+    outline: none;
+  }
+
+  .gross-pay-input:focus {
+    border-color: var(--accent-amber);
+    box-shadow: 0 0 0 3px rgba(245,158,11,0.15);
+  }
+
+  .frequency-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .frequency-row label {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  select {
+    font-family: inherit;
+    font-size: 0.85rem;
+    padding: 8px 32px 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-input);
+    background: var(--card);
+    color: var(--text);
+    cursor: pointer;
+    outline: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2357534e' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    transition: border-color var(--transition);
+  }
+
+  select:focus {
+    border-color: var(--accent-amber);
+  }
+
+  .computed-readout {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    background: var(--section-bg-alt);
+    border-radius: 6px;
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .computed-readout .value {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* Row items */
+  .row-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .row-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .row-item .row-label {
+    flex: 1;
+    font-size: 0.85rem;
+    color: var(--text);
+    font-weight: 400;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .currency-input-wrap {
+    position: relative;
+    width: 140px;
+    flex-shrink: 0;
+  }
+
+  .currency-input-wrap .currency-prefix {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    pointer-events: none;
+    font-weight: 500;
+  }
+
+  .currency-input {
+    width: 100%;
+    padding: 8px 10px 8px 24px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-input);
+    background: var(--card);
+    color: var(--text);
+    text-align: right;
+    outline: none;
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
+
+  .currency-input:focus {
+    border-color: var(--accent-amber);
+    box-shadow: 0 0 0 3px rgba(245,158,11,0.12);
+  }
+
+  .remove-btn {
+    width: 24px;
+    height: 24px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.5;
+    transition: opacity var(--transition), background var(--transition), color var(--transition);
+    flex-shrink: 0;
+  }
+
+  .remove-btn:hover {
+    opacity: 1;
+    background: rgba(239,68,68,0.1);
+    color: var(--accent-red);
+  }
+
+  .add-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--accent-amber);
+    background: transparent;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-input);
+    padding: 7px 14px;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: background var(--transition), border-color var(--transition);
+  }
+
+  .add-btn:hover {
+    background: rgba(245,158,11,0.06);
+    border-color: var(--accent-amber);
+  }
+
+  .add-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* Section subtotals */
+  .section-subtotal {
+    margin-top: 14px;
+    padding: 10px 14px;
+    background: var(--section-bg-alt);
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .section-subtotal .label {
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  /* Net Pay Summary */
+  .net-pay-card {
+    background: linear-gradient(135deg, #1c1917 0%, #292524 100%);
+    border: none;
+    color: #fff;
+    padding: 24px;
+    border-radius: var(--radius-card);
+    margin-top: 20px;
+  }
+
+  .net-pay-card .net-label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: rgba(255,255,255,0.6);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+  }
+
+  .net-pay-card .net-amount {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+  }
+
+  .net-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+  }
+
+  .net-stat .stat-label {
+    font-size: 0.72rem;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-bottom: 2px;
+  }
+
+  .net-stat .stat-value {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .stat-value.green { color: var(--accent-green); }
+  .stat-value.amber { color: var(--accent-amber); }
+  .stat-value.orange { color: var(--accent-orange); }
+
+  /* Sidebar */
+  .sidebar { position: sticky; top: 24px; }
+
+  .summary-card { padding: 24px; }
+
+  .summary-card .card-title { margin-bottom: 16px; }
+
+  .breakdown-bar {
+    width: 100%;
+    height: 24px;
+    border-radius: 12px;
+    display: flex;
+    overflow: hidden;
+    margin-bottom: 20px;
+    background: var(--border);
+  }
+
+  .breakdown-bar > div {
+    height: 100%;
+    transition: width 0.4s ease;
+    min-width: 0;
+  }
+
+  .bar-take-home { background: var(--accent-green); }
+  .bar-pretax { background: var(--accent-amber); }
+  .bar-taxes { background: var(--accent-orange); }
+  .bar-posttax { background: var(--accent-red); }
+
+  .breakdown-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.85rem;
+  }
+
+  .legend-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .legend-label { color: var(--text-secondary); }
+  .legend-amount { font-weight: 600; color: var(--text); }
+  .legend-pct { font-size: 0.75rem; color: var(--text-secondary); margin-left: 4px; }
+
+  .breakdown-divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 16px 0;
+  }
+
+  .breakdown-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.95rem;
+  }
+
+  .breakdown-total .total-label {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .breakdown-total .total-amount {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--accent-green);
+  }
+
+  /* Itemized detail list */
+  .detail-list { margin-top: 16px; }
+
+  .detail-list h4 {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    font-size: 0.8rem;
+  }
+
+  .detail-row .dl {
+    color: var(--text-secondary);
+  }
+
+  .detail-row .dv {
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  /* Other income card */
+  .other-income-card {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .other-income-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .other-income-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .other-income-row .row-label {
+    flex: 1;
+    font-size: 0.85rem;
+    color: var(--text);
+  }
+
+  .other-income-row .annual-readout {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    min-width: 80px;
+    text-align: right;
+  }
+
+  .other-income-total {
+    margin-top: 14px;
+    padding: 10px 14px;
+    background: var(--section-bg-alt);
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .other-income-total .label {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .other-income-total .value {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* Custom name input for new rows */
+  .custom-name-input {
+    padding: 8px 10px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-input);
+    outline: none;
+    color: var(--text);
+    background: var(--card);
+    flex: 1;
+    min-width: 0;
+    transition: border-color var(--transition);
+  }
+
+  .custom-name-input:focus {
+    border-color: var(--accent-amber);
+  }
+
+  /* Responsive */
+  @media (max-width: 860px) {
+    body { padding: 16px; }
+
+    .layout {
+      grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+      position: static;
+    }
+
+    .net-stats {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .other-income-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .currency-input-wrap {
+      width: 120px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Income &amp; Expenses</h1>
+  <p>Build your paycheck breakdown to calculate take-home pay and savings rate.</p>
+</div>
+
+<div class="layout">
+  <!-- Left Column: Paycheck Builder -->
+  <div class="left-col">
+    <div class="card" id="paycheck-builder">
+
+      <!-- 1. Gross Pay -->
+      <div class="section" id="sec-gross">
+        <div class="section-header" onclick="toggleSection('sec-gross')">
+          <div class="section-title-group">
+            <span class="section-title">Gross Pay</span>
+          </div>
+          <button class="section-toggle" aria-label="Toggle section">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </div>
+        <div class="section-body">
+          <div class="gross-pay-input-wrap">
+            <span class="currency-prefix">$</span>
+            <input type="text" class="gross-pay-input" id="gross-pay" placeholder="0.00" data-field="grossPay" oninput="handleCurrencyInput(this); recalc()">
+          </div>
+          <div class="frequency-row">
+            <label for="pay-freq">Pay Frequency</label>
+            <select id="pay-freq" onchange="recalc()">
+              <option value="52">Weekly</option>
+              <option value="26" selected>Biweekly</option>
+              <option value="24">Semi-Monthly</option>
+              <option value="12">Monthly</option>
+            </select>
+          </div>
+          <div class="computed-readout">
+            <span>Annual Gross</span>
+            <span class="value" id="annual-gross">$0.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Additional Earnings -->
+      <div class="section" id="sec-earnings">
+        <div class="section-header" onclick="toggleSection('sec-earnings')">
+          <div class="section-title-group">
+            <span class="section-title">Additional Earnings</span>
+          </div>
+          <button class="section-toggle" aria-label="Toggle section">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </div>
+        <div class="section-body">
+          <div class="row-list" id="earnings-list">
+            <div class="row-item" data-default>
+              <span class="row-label">Overtime</span>
+              <div class="currency-input-wrap">
+                <span class="currency-prefix">$</span>
+                <input type="text" class="currency-input" placeholder="0.00" data-section="earnings" oninput="handleCurrencyInput(this); recalc()">
+              </div>
+            </div>
+            <div class="row-item" data-default>
+              <span class="row-label">Bonuses</span>
+              <div class="currency-input-wrap">
+                <span class="currency-prefix">$</span>
+                <input type="text" class="currency-input" placeholder="0.00" data-section="earnings" oninput="handleCurrencyInput(this); recalc()">
+              </div>
+            </div>
+            <div class="row-item" data-default>
+              <span class="row-label">Tips</span>
+              <div class="currency-input-wrap">
+                <span class="currency-prefix">$</span>
+                <input type="text" class="currency-input" placeholder="0.00" data-section="earnings" oninput="handleCurrencyInput(this); recalc()">
+              </div>
+            </div>
+            <div class="row-item" data-default>
+              <span class="row-label">Commission</span>
+              <div class="currency-input-wrap">
+                <span class="currency-prefix">$</span>
+                <input type="text" class="currency-input" placeholder="0.00" data-section="earnings" oninput="handleCurrencyInput(this); recalc()">
+              </div>
+            </div>
+          </div>
+          <button class="add-btn" onclick="addRow('earnings-list', 'earnings')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            Add Earning
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. Pre-Tax Deductions -->
+      <div class="section" id="sec-pretax">
+        <div class="section-header" onclick="toggleSection('sec-pretax')">
+          <div class="section-title-group">
+            <span class="section-title">Pre-Tax Deductions</span>
+            <span class="section-hint">(reduces taxable income)</span>
+          </div>
+          <button class="section-toggle" aria-label="Toggle section">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </div>
+        <div class="section-body">
+          <div class="row-list" id="pretax-list">
+            <div class="row-item" data-default data-retirement>
+              <span class="row-label">401(k) Contribution</span>
+              <div class="currency-input-wrap">
+                <span class="currency-prefix">$</span>
+                <input type="text" class="currency-input" placeholder="0.00" data-section="pretax" oninput="handleCurrencyInput(this); recalc()">
+              </div>
+            </div>
+            <div class="row-item" data-default>
+              <span class="row-label">Health Insurance</span>
+              <div class="currency-input-wrap">
+                <span class="currency-prefix">$</span>
+                <input type="text" class="currency-input" placeholder="0.00" data-section="pretax" oninput="handleCurrencyInput(this); recalc()">
+              </div>
+            </div>
+            <div class="row-item" data-default>
+              <span class="row-label">HSA/FSA</span>
+              <div class="currency-input-wrap">
+                <span class="currency-prefix">$</span>
+                <input type="text" class="currency-input" placeholder="0.00" data-section="pretax" oninput="handleCurrencyInput(this); recalc()">
+              </div>
+            </div>
+            <div class="row-item" data-default>
+              <span class="row-label">Dental/Vision</span>
+              <div class="currency-input-wrap">
+                <span class="currency-prefix">$</span>
+                <input type="text" class="currency-input" placeholder="0.00" data-section="pretax" oninput="handleCurrencyInput(this); recalc()">
+              </div>
+            </div>
+          </div>
+          <button class="add-btn" onclick="addRow('pretax-list', 'pretax')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            Add Deduction
+          </button>
+          <div class="section-subtotal">
+            <span class="label">Taxable Income</span>
+            <span id="taxable-income">$0.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Taxes -->
+      <div class="section" id="sec-taxes">
+        <div class="section-header" onclick="toggleSection('sec-taxes')">
+          <div class="section-title-group">
+            <span class="section-title">Taxes</span>
+          </div>
+          <button class="section-toggle" aria-label="Toggle section">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </div>
+        <div class="section-body">
+          <div class="row-list" id="taxes-list">
+            <div class="row-item" data-default>
+              <span class="row-label">Federal Income Tax</span>
+              <div class="currency-input-wrap">
+                <span class="currency-prefix">$</span>
+                <input type="text" class="currency-input" placeholder="0.00" data-section="taxes" oninput="handleCurrencyInput(this); recalc()">
+              </div>
+            </div>
+            <div class="row-item" data-default>
+              <span class="row-label">State Income Tax</span>
+              <div class="currency-input-wrap">
+                <span class="currency-prefix">$</span>
+                <input type="text" class="currency-input" placeholder="0.00" data-section="taxes" oninput="handleCurrencyInput(this); recalc()">
+              </div>
+            </div>
+            <div class="row-item" data-default>
+              <span class="row-label">Social Security (FICA)</span>
+              <div class="currency-input-wrap">
+                <span class="currency-prefix">$</span>
+                <input type="text" class="currency-input" placeholder="0.00" data-section="taxes" oninput="handleCurrencyInput(this); recalc()">
+              </div>
+            </div>
+            <div class="row-item" data-default>
+              <span class="row-label">Medicare</span>
+              <div class="currency-input-wrap">
+                <span class="currency-prefix">$</span>
+                <input type="text" class="currency-input" placeholder="0.00" data-section="taxes" oninput="handleCurrencyInput(this); recalc()">
+              </div>
+            </div>
+          </div>
+          <button class="add-btn" onclick="addRow('taxes-list', 'taxes')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            Add Tax
+          </button>
+          <div class="section-subtotal">
+            <span class="label">After-Tax Pay</span>
+            <span id="after-tax-pay">$0.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Post-Tax Deductions -->
+      <div class="section" id="sec-posttax">
+        <div class="section-header" onclick="toggleSection('sec-posttax')">
+          <div class="section-title-group">
+            <span class="section-title">Post-Tax Deductions</span>
+          </div>
+          <button class="section-toggle" aria-label="Toggle section">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </div>
+        <div class="section-body">
+          <div class="row-list" id="posttax-list">
+            <div class="row-item" data-default data-retirement>
+              <span class="row-label">Roth 401(k)</span>
+              <div class="currency-input-wrap">
+                <span class="currency-prefix">$</span>
+                <input type="text" class="currency-input" placeholder="0.00" data-section="posttax" oninput="handleCurrencyInput(this); recalc()">
+              </div>
+            </div>
+            <div class="row-item" data-default>
+              <span class="row-label">Life Insurance</span>
+              <div class="currency-input-wrap">
+                <span class="currency-prefix">$</span>
+                <input type="text" class="currency-input" placeholder="0.00" data-section="posttax" oninput="handleCurrencyInput(this); recalc()">
+              </div>
+            </div>
+            <div class="row-item" data-default>
+              <span class="row-label">Union Dues</span>
+              <div class="currency-input-wrap">
+                <span class="currency-prefix">$</span>
+                <input type="text" class="currency-input" placeholder="0.00" data-section="posttax" oninput="handleCurrencyInput(this); recalc()">
+              </div>
+            </div>
+          </div>
+          <button class="add-btn" onclick="addRow('posttax-list', 'posttax')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            Add Deduction
+          </button>
+        </div>
+      </div>
+
+      <!-- 6. Net Pay Summary -->
+      <div class="net-pay-card" id="net-pay-summary">
+        <div class="net-label">Net Pay (per paycheck)</div>
+        <div class="net-amount" id="net-pay-amount">$0.00</div>
+        <div class="net-stats">
+          <div class="net-stat">
+            <div class="stat-label">Annual Net</div>
+            <div class="stat-value green" id="annual-net">$0.00</div>
+          </div>
+          <div class="net-stat">
+            <div class="stat-label">Effective Tax Rate</div>
+            <div class="stat-value orange" id="eff-tax-rate">0.0%</div>
+          </div>
+          <div class="net-stat">
+            <div class="stat-label">Savings Rate</div>
+            <div class="stat-value amber" id="savings-rate">0.0%</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /paycheck-builder -->
+  </div><!-- /left-col -->
+
+  <!-- Right Column: Sidebar Summary -->
+  <div class="sidebar">
+    <div class="card summary-card">
+      <div class="card-title">Paycheck Summary</div>
+
+      <div class="breakdown-bar" id="breakdown-bar">
+        <div class="bar-take-home" style="width:100%"></div>
+        <div class="bar-pretax" style="width:0%"></div>
+        <div class="bar-taxes" style="width:0%"></div>
+        <div class="bar-posttax" style="width:0%"></div>
+      </div>
+
+      <div class="breakdown-legend" id="breakdown-legend">
+        <div class="legend-item">
+          <div class="legend-left">
+            <div class="legend-dot" style="background:var(--accent-green)"></div>
+            <span class="legend-label">Take-Home</span>
+          </div>
+          <span><span class="legend-amount" id="leg-takehome">$0.00</span><span class="legend-pct" id="leg-takehome-pct"></span></span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-left">
+            <div class="legend-dot" style="background:var(--accent-amber)"></div>
+            <span class="legend-label">Pre-Tax Deductions</span>
+          </div>
+          <span><span class="legend-amount" id="leg-pretax">$0.00</span><span class="legend-pct" id="leg-pretax-pct"></span></span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-left">
+            <div class="legend-dot" style="background:var(--accent-orange)"></div>
+            <span class="legend-label">Taxes</span>
+          </div>
+          <span><span class="legend-amount" id="leg-taxes">$0.00</span><span class="legend-pct" id="leg-taxes-pct"></span></span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-left">
+            <div class="legend-dot" style="background:var(--accent-red)"></div>
+            <span class="legend-label">Post-Tax Deductions</span>
+          </div>
+          <span><span class="legend-amount" id="leg-posttax">$0.00</span><span class="legend-pct" id="leg-posttax-pct"></span></span>
+        </div>
+      </div>
+
+      <hr class="breakdown-divider">
+
+      <div class="breakdown-total">
+        <span class="total-label">Gross Per Paycheck</span>
+        <span class="total-amount" id="sidebar-gross">$0.00</span>
+      </div>
+
+      <!-- Itemized detail -->
+      <div class="detail-list" id="detail-pretax"></div>
+      <div class="detail-list" id="detail-taxes"></div>
+      <div class="detail-list" id="detail-posttax"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Other Income Sources -->
+<div class="card other-income-card" id="other-income-card">
+  <div class="card-title">Other Income Sources</div>
+  <div class="card-subtitle">Monthly amounts -- annual totals computed automatically</div>
+  <div class="other-income-grid" id="other-income-list">
+    <div class="other-income-row" data-default>
+      <span class="row-label">Rental Income</span>
+      <div class="currency-input-wrap">
+        <span class="currency-prefix">$</span>
+        <input type="text" class="currency-input" placeholder="0.00" data-section="otherincome" oninput="handleCurrencyInput(this); recalc()">
+      </div>
+      <span class="annual-readout">$0 /yr</span>
+    </div>
+    <div class="other-income-row" data-default>
+      <span class="row-label">Side Business</span>
+      <div class="currency-input-wrap">
+        <span class="currency-prefix">$</span>
+        <input type="text" class="currency-input" placeholder="0.00" data-section="otherincome" oninput="handleCurrencyInput(this); recalc()">
+      </div>
+      <span class="annual-readout">$0 /yr</span>
+    </div>
+    <div class="other-income-row" data-default>
+      <span class="row-label">Investment Dividends</span>
+      <div class="currency-input-wrap">
+        <span class="currency-prefix">$</span>
+        <input type="text" class="currency-input" placeholder="0.00" data-section="otherincome" oninput="handleCurrencyInput(this); recalc()">
+      </div>
+      <span class="annual-readout">$0 /yr</span>
+    </div>
+    <div class="other-income-row" data-default>
+      <span class="row-label">Interest Income</span>
+      <div class="currency-input-wrap">
+        <span class="currency-prefix">$</span>
+        <input type="text" class="currency-input" placeholder="0.00" data-section="otherincome" oninput="handleCurrencyInput(this); recalc()">
+      </div>
+      <span class="annual-readout">$0 /yr</span>
+    </div>
+    <div class="other-income-row" data-default>
+      <span class="row-label">Other</span>
+      <div class="currency-input-wrap">
+        <span class="currency-prefix">$</span>
+        <input type="text" class="currency-input" placeholder="0.00" data-section="otherincome" oninput="handleCurrencyInput(this); recalc()">
+      </div>
+      <span class="annual-readout">$0 /yr</span>
+    </div>
+  </div>
+  <button class="add-btn" onclick="addOtherIncomeRow()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+    Add Income Source
+  </button>
+  <div class="other-income-total">
+    <span class="label">Total Other Income (Annual)</span>
+    <span class="value" id="other-income-annual">$0.00</span>
+  </div>
+</div>
+
+<script>
+// ── Utility functions ──
+function parseCurrency(str) {
+  if (!str) return 0;
+  return parseFloat(str.replace(/[^0-9.\-]/g, '')) || 0;
+}
+
+function formatCurrency(n) {
+  return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function formatCurrencyShort(n) {
+  if (Math.abs(n) >= 1000) {
+    return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  }
+  return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function handleCurrencyInput(el) {
+  let val = el.value.replace(/[^0-9.]/g, '');
+  // Prevent multiple decimals
+  const parts = val.split('.');
+  if (parts.length > 2) {
+    val = parts[0] + '.' + parts.slice(1).join('');
+  }
+  // Format with commas on the integer part
+  if (val) {
+    const dotIdx = val.indexOf('.');
+    let intPart = dotIdx >= 0 ? val.substring(0, dotIdx) : val;
+    const decPart = dotIdx >= 0 ? val.substring(dotIdx) : '';
+    intPart = intPart.replace(/^0+(?=\d)/, '');
+    if (intPart === '') intPart = '0';
+    intPart = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    el.value = intPart + decPart;
+  }
+}
+
+// ── Section collapse/expand ──
+function toggleSection(sectionId) {
+  document.getElementById(sectionId).classList.toggle('collapsed');
+}
+
+// ── Sum all currency inputs within a container ──
+function sumSection(listId) {
+  const inputs = document.querySelectorAll('#' + listId + ' .currency-input');
+  let total = 0;
+  inputs.forEach(inp => { total += parseCurrency(inp.value); });
+  return total;
+}
+
+// ── Get itemized breakdown for a section ──
+function getItemized(listId) {
+  const items = [];
+  const rows = document.querySelectorAll('#' + listId + ' .row-item');
+  rows.forEach(row => {
+    const label = row.querySelector('.row-label');
+    const nameInput = row.querySelector('.custom-name-input');
+    const name = nameInput ? nameInput.value : (label ? label.textContent : 'Item');
+    const input = row.querySelector('.currency-input');
+    const val = parseCurrency(input ? input.value : '0');
+    if (val > 0) items.push({ name, val });
+  });
+  return items;
+}
+
+// ── Add a custom row ──
+function addRow(listId, section) {
+  const list = document.getElementById(listId);
+  const row = document.createElement('div');
+  row.className = 'row-item';
+  row.innerHTML = `
+    <input type="text" class="custom-name-input" placeholder="Name...">
+    <div class="currency-input-wrap">
+      <span class="currency-prefix">$</span>
+      <input type="text" class="currency-input" placeholder="0.00" data-section="${section}" oninput="handleCurrencyInput(this); recalc()">
+    </div>
+    <button class="remove-btn" onclick="removeRow(this)" aria-label="Remove row">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  `;
+  list.appendChild(row);
+  row.querySelector('.custom-name-input').focus();
+}
+
+function removeRow(btn) {
+  btn.closest('.row-item').remove();
+  recalc();
+}
+
+function addOtherIncomeRow() {
+  const list = document.getElementById('other-income-list');
+  const row = document.createElement('div');
+  row.className = 'other-income-row';
+  row.innerHTML = `
+    <input type="text" class="custom-name-input" placeholder="Source name..." style="flex:1;">
+    <div class="currency-input-wrap">
+      <span class="currency-prefix">$</span>
+      <input type="text" class="currency-input" placeholder="0.00" data-section="otherincome" oninput="handleCurrencyInput(this); recalc()">
+    </div>
+    <span class="annual-readout">$0 /yr</span>
+    <button class="remove-btn" onclick="removeOtherRow(this)" aria-label="Remove row">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  `;
+  list.appendChild(row);
+  row.querySelector('.custom-name-input').focus();
+}
+
+function removeOtherRow(btn) {
+  btn.closest('.other-income-row').remove();
+  recalc();
+}
+
+// ── Render itemized detail in sidebar ──
+function renderDetail(containerId, title, items) {
+  const container = document.getElementById(containerId);
+  if (items.length === 0) {
+    container.innerHTML = '';
+    return;
+  }
+  let html = '<h4>' + title + '</h4>';
+  items.forEach(item => {
+    html += `<div class="detail-row"><span class="dl">${item.name}</span><span class="dv">${formatCurrency(item.val)}</span></div>`;
+  });
+  container.innerHTML = html;
+}
+
+// ── Main recalculation ──
+function recalc() {
+  const grossPerCheck = parseCurrency(document.getElementById('gross-pay').value);
+  const freq = parseInt(document.getElementById('pay-freq').value);
+  const annualGross = grossPerCheck * freq;
+
+  const additionalEarnings = sumSection('earnings-list');
+  const pretaxDeductions = sumSection('pretax-list');
+  const taxes = sumSection('taxes-list');
+  const posttaxDeductions = sumSection('posttax-list');
+
+  const totalGrossPerCheck = grossPerCheck + additionalEarnings;
+  const taxableIncome = totalGrossPerCheck - pretaxDeductions;
+  const afterTaxPay = taxableIncome - taxes;
+  const netPay = afterTaxPay - posttaxDeductions;
+  const annualNet = netPay * freq;
+
+  // Savings rate: retirement contributions / gross
+  // Find retirement-tagged rows
+  let retirementContrib = 0;
+  document.querySelectorAll('#pretax-list .row-item[data-retirement] .currency-input').forEach(inp => {
+    retirementContrib += parseCurrency(inp.value);
+  });
+  document.querySelectorAll('#posttax-list .row-item[data-retirement] .currency-input').forEach(inp => {
+    retirementContrib += parseCurrency(inp.value);
+  });
+
+  const effTaxRate = totalGrossPerCheck > 0 ? (taxes / totalGrossPerCheck) * 100 : 0;
+  const savingsRate = totalGrossPerCheck > 0 ? (retirementContrib / totalGrossPerCheck) * 100 : 0;
+
+  // Update main displays
+  document.getElementById('annual-gross').textContent = formatCurrency(annualGross);
+  document.getElementById('taxable-income').textContent = formatCurrency(taxableIncome);
+  document.getElementById('after-tax-pay').textContent = formatCurrency(afterTaxPay);
+  document.getElementById('net-pay-amount').textContent = formatCurrency(netPay);
+  document.getElementById('annual-net').textContent = formatCurrency(annualNet);
+  document.getElementById('eff-tax-rate').textContent = effTaxRate.toFixed(1) + '%';
+  document.getElementById('savings-rate').textContent = savingsRate.toFixed(1) + '%';
+
+  // Sidebar bar chart
+  const total = totalGrossPerCheck || 1; // avoid /0
+  const pctTakeHome = Math.max(0, (netPay / total) * 100);
+  const pctPretax = (pretaxDeductions / total) * 100;
+  const pctTaxes = (taxes / total) * 100;
+  const pctPosttax = (posttaxDeductions / total) * 100;
+
+  const bar = document.getElementById('breakdown-bar');
+  bar.children[0].style.width = pctTakeHome + '%';
+  bar.children[1].style.width = pctPretax + '%';
+  bar.children[2].style.width = pctTaxes + '%';
+  bar.children[3].style.width = pctPosttax + '%';
+
+  // Legend amounts
+  document.getElementById('leg-takehome').textContent = formatCurrency(netPay);
+  document.getElementById('leg-pretax').textContent = formatCurrency(pretaxDeductions);
+  document.getElementById('leg-taxes').textContent = formatCurrency(taxes);
+  document.getElementById('leg-posttax').textContent = formatCurrency(posttaxDeductions);
+
+  const fmtPct = (v) => totalGrossPerCheck > 0 ? ' (' + (v / totalGrossPerCheck * 100).toFixed(1) + '%)' : '';
+  document.getElementById('leg-takehome-pct').textContent = fmtPct(netPay);
+  document.getElementById('leg-pretax-pct').textContent = fmtPct(pretaxDeductions);
+  document.getElementById('leg-taxes-pct').textContent = fmtPct(taxes);
+  document.getElementById('leg-posttax-pct').textContent = fmtPct(posttaxDeductions);
+
+  document.getElementById('sidebar-gross').textContent = formatCurrency(totalGrossPerCheck);
+
+  // Render itemized details in sidebar
+  renderDetail('detail-pretax', 'Pre-Tax Deductions', getItemized('pretax-list'));
+  renderDetail('detail-taxes', 'Taxes', getItemized('taxes-list'));
+  renderDetail('detail-posttax', 'Post-Tax Deductions', getItemized('posttax-list'));
+
+  // Other income
+  const otherRows = document.querySelectorAll('#other-income-list .other-income-row');
+  let otherTotal = 0;
+  otherRows.forEach(row => {
+    const input = row.querySelector('.currency-input');
+    const monthly = parseCurrency(input ? input.value : '0');
+    const annual = monthly * 12;
+    otherTotal += annual;
+    const readout = row.querySelector('.annual-readout');
+    if (readout) readout.textContent = formatCurrencyShort(annual) + ' /yr';
+  });
+  document.getElementById('other-income-annual').textContent = formatCurrency(otherTotal);
+}
+
+// Init
+recalc();
+</script>
+</body>
+</html>

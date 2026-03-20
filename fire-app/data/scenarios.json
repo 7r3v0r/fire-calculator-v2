@@ -1,0 +1,11 @@
+[
+  {"id":"raise-10k","emoji":"💰","title":"What if I got a $10k raise?","description":"See how a raise accelerates your journey","changes":{"field":"incomeGross","value":10000,"mode":"add"}},
+  {"id":"cut-300","emoji":"✂️","title":"What if I cut $300/month?","description":"Small spending cuts, big timeline impact","changes":{"field":"monthlyDiscretionaryExpenses","value":-300,"mode":"add"}},
+  {"id":"student-loans-gone","emoji":"🎓","title":"What if I paid off student loans?","description":"Remove student loan burden entirely","changes":{"field":"studentLoanBalance","value":0,"mode":"set"}},
+  {"id":"market-crash","emoji":"📉","title":"What if the market crashes 30%?","description":"Stress test your portfolio against a downturn","changes":{"field":"allInvestments","value":-0.30,"mode":"multiply"}},
+  {"id":"mortgage-paid","emoji":"🏡","title":"What if I paid off my mortgage?","description":"See freedom without a mortgage payment","changes":{"field":"mortgageBalance","value":0,"mode":"set"}},
+  {"id":"had-a-kid","emoji":"👶","title":"What if I had a kid?","description":"Add estimated child expenses","changes":{"field":"monthlyEssentialExpenses","value":1200,"mode":"add"}},
+  {"id":"part-time","emoji":"💼","title":"What if I went part-time?","description":"Reduce income for better work-life balance","changes":{"field":"incomeGross","value":0.60,"mode":"multiply"}},
+  {"id":"max-retirement","emoji":"🚀","title":"What if I maxed all accounts?","description":"Max out 401(k) and Roth IRA contributions","changes":{"field":"maxRetirement","value":true,"mode":"preset"}},
+  {"id":"worst-case","emoji":"🎰","title":"Worst case scenario","description":"Apply pessimistic market returns","changes":{"field":"annualReturn","value":4,"mode":"set"}}
+]

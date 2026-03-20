@@ -1,0 +1,133 @@
+/* ========== XP GAIN FLOAT ========== */
+
+@keyframes xpFloat {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(-50px); opacity: 0; }
+}
+
+.xp-gain {
+  position: fixed;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: var(--accent-amber);
+  pointer-events: none;
+  z-index: 2500;
+  animation: xpFloat 1.5s ease-out forwards;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* ========== LEVEL-UP ========== */
+
+@keyframes levelPulse {
+  0% { transform: scale(0.5); opacity: 0; }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.modal-celebration .level-big {
+  display: inline-block;
+  animation: levelPulse 600ms ease-out;
+}
+
+@keyframes celebrationSlideUp {
+  from { transform: translateY(30px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-celebration {
+  animation: celebrationSlideUp 400ms ease-out;
+}
+
+/* ========== BADGE UNLOCK ========== */
+
+@keyframes badgeUnlock {
+  0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+  60% { transform: scale(1.3) rotate(10deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+.badge-unlocking .badge-icon {
+  animation: badgeUnlock 600ms ease-out;
+}
+
+/* ========== STREAK FLAME INTENSITY ========== */
+
+.streak-flame-1 .streak-icon {
+  font-size: 1rem;
+}
+
+.streak-flame-2 .streak-icon {
+  font-size: 1.15rem;
+  filter: brightness(1.1);
+}
+
+@keyframes streakBurn {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+.streak-flame-3 .streak-icon {
+  font-size: 1.3rem;
+  filter: brightness(1.2);
+  animation: streakBurn 2s ease-in-out infinite;
+}
+
+[data-theme="dark"] .streak-flame-3 .streak-icon {
+  filter: brightness(1.2) drop-shadow(0 0 6px rgba(245, 158, 11, 0.5));
+}
+
+@keyframes streakGolden {
+  0%, 100% { filter: brightness(1.2) hue-rotate(0deg); }
+  50% { filter: brightness(1.5) hue-rotate(15deg); }
+}
+
+.streak-flame-4 .streak-icon {
+  font-size: 1.4rem;
+  animation: streakGolden 3s ease-in-out infinite;
+}
+
+/* ========== QUEST COMPLETION ========== */
+
+@keyframes questCheck {
+  0% { transform: scale(0); }
+  50% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+.quest-completed-icon {
+  display: inline-block;
+  animation: questCheck 400ms ease-out;
+  color: var(--accent-green);
+  font-size: 1.5rem;
+}
+
+/* ========== PROGRESS CHANGE ========== */
+
+@keyframes countUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.progress-item-change {
+  animation: countUp 600ms ease-out;
+}
+
+/* ========== DARK MODE VARIANT GLOW ========== */
+
+[data-theme="dark"] .variant-card.active {
+  box-shadow: 0 0 30px rgba(245, 158, 11, 0.25);
+}
+
+/* ========== FIRE REACHED CELEBRATION ========== */
+
+@keyframes fireReachedPulse {
+  0% { transform: scale(1); filter: brightness(1); }
+  25% { transform: scale(1.05); filter: brightness(1.3); }
+  50% { transform: scale(1); filter: brightness(1); }
+  75% { transform: scale(1.03); filter: brightness(1.2); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+
+.fire-reached .metric-card.highlight {
+  animation: fireReachedPulse 2s ease-in-out 3;
+}

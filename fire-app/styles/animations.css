@@ -1,0 +1,149 @@
+/* ========== CANVAS LAYERS ========== */
+
+.ember-canvas,
+.star-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+[data-theme="dark"] .ember-canvas,
+[data-theme="dark"] .star-canvas {
+  opacity: 1;
+}
+
+.confetti-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 3000;
+}
+
+/* ========== FLAME FLICKER ========== */
+
+@keyframes flameFlicker {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  25% { transform: scale(1.05) rotate(1deg); opacity: 0.9; }
+  50% { transform: scale(0.98) rotate(-1deg); opacity: 1; }
+  75% { transform: scale(1.03) rotate(0.5deg); opacity: 0.95; }
+}
+
+[data-theme="dark"] .score-flame {
+  animation: flameFlicker 3s ease-in-out infinite;
+  filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.6));
+}
+
+/* ========== GLOW PULSE ========== */
+
+@keyframes glowPulse {
+  0%, 100% { box-shadow: 0 0 15px rgba(245, 158, 11, 0.15); }
+  50% { box-shadow: 0 0 25px rgba(245, 158, 11, 0.3); }
+}
+
+[data-theme="dark"] .metric-card.highlight {
+  animation: glowPulse 4s ease-in-out infinite;
+}
+
+/* ========== CROSSOVER POINT ========== */
+
+@keyframes crossoverPulse {
+  0%, 100% { r: 6; opacity: 1; }
+  50% { r: 10; opacity: 0.7; }
+}
+
+.crossover-dot {
+  animation: crossoverPulse 2s ease-in-out infinite;
+}
+
+/* ========== TOAST ANIMATIONS ========== */
+
+@keyframes toastSlideIn {
+  from { transform: translateX(120%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes toastSlideOut {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(120%); opacity: 0; }
+}
+
+.toast-enter {
+  animation: toastSlideIn 300ms ease forwards;
+}
+
+.toast-exit {
+  animation: toastSlideOut 300ms ease forwards;
+}
+
+/* ========== THEME TRANSITIONS ========== */
+
+.app-header,
+.sidebar,
+.main-content,
+.card,
+.metric-card,
+.chart-container,
+.section-collapsible {
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+}
+
+/* ========== SCORE BAR FILL ========== */
+
+@keyframes scoreFillPulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.15); }
+}
+
+[data-theme="dark"] .score-fill {
+  animation: scoreFillPulse 3s ease-in-out infinite;
+}
+
+/* ========== LOADING SHIMMER ========== */
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.loading-shimmer {
+  background: linear-gradient(90deg, var(--bg-tertiary) 25%, var(--border) 50%, var(--bg-tertiary) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+/* ========== REDUCE MOTION ========== */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .ember-canvas,
+  .star-canvas {
+    display: none !important;
+  }
+}
+
+[data-reduce-motion="true"] *,
+[data-reduce-motion="true"] *::before,
+[data-reduce-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+[data-reduce-motion="true"] .ember-canvas,
+[data-reduce-motion="true"] .star-canvas {
+  display: none !important;
+}

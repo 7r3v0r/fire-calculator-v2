@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FIRE Calculator - Loading...</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #0f1117;
+      color: #f5f5f5;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Star field background */
+    .stars {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+    }
+    .star {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: #fff;
+      border-radius: 50%;
+      animation: twinkle var(--dur) ease-in-out infinite alternate;
+      opacity: 0;
+    }
+    @keyframes twinkle {
+      0% { opacity: 0.1; transform: scale(0.8); }
+      100% { opacity: var(--max-o); transform: scale(1.2); }
+    }
+
+    /* Ember particles */
+    .embers {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .ember {
+      position: absolute;
+      bottom: -10px;
+      width: var(--size);
+      height: var(--size);
+      background: var(--color);
+      border-radius: 50%;
+      filter: blur(1px);
+      animation: float-up var(--dur) ease-out infinite;
+      animation-delay: var(--delay);
+      opacity: 0;
+    }
+    @keyframes float-up {
+      0% { opacity: 0; transform: translateY(0) translateX(0) scale(1); }
+      10% { opacity: 0.9; }
+      80% { opacity: 0.3; }
+      100% { opacity: 0; transform: translateY(-100vh) translateX(var(--drift)) scale(0.2); }
+    }
+
+    /* Main content */
+    .loader-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    /* Fire emoji with glow */
+    .fire-icon {
+      font-size: 5rem;
+      animation: flame-dance 1.5s ease-in-out infinite;
+      filter: drop-shadow(0 0 20px #f59e0b) drop-shadow(0 0 40px #ef4444);
+    }
+    @keyframes flame-dance {
+      0%, 100% { transform: scale(1) rotate(-2deg); }
+      25% { transform: scale(1.05) rotate(1deg); }
+      50% { transform: scale(1.1) rotate(-1deg); }
+      75% { transform: scale(1.03) rotate(2deg); }
+    }
+
+    .title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #f59e0b, #ef4444, #f59e0b);
+      background-size: 200% 200%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: gradient-shift 3s ease infinite;
+    }
+    @keyframes gradient-shift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    .subtitle {
+      color: #9ca3af;
+      font-size: 1rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* Progress bar */
+    .progress-container {
+      width: 280px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 2px;
+      overflow: hidden;
+      position: relative;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #ef4444);
+      border-radius: 2px;
+      transition: width 0.3s ease;
+      box-shadow: 0 0 8px #f59e0b88;
+    }
+
+    /* Loading tips */
+    .tip {
+      color: #6b7280;
+      font-size: 0.85rem;
+      font-style: italic;
+      max-width: 320px;
+      line-height: 1.5;
+      opacity: 0;
+      animation: fade-in 0.5s ease forwards;
+      animation-delay: 1s;
+    }
+    @keyframes fade-in {
+      to { opacity: 1; }
+    }
+
+    /* Radial glow behind fire */
+    .glow {
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.15) 0%, transparent 70%);
+      border-radius: 50%;
+      top: -100px;
+      left: 50%;
+      transform: translateX(-50%);
+      animation: pulse-glow 2s ease-in-out infinite;
+      z-index: -1;
+    }
+    @keyframes pulse-glow {
+      0%, 100% { opacity: 0.5; transform: translateX(-50%) scale(1); }
+      50% { opacity: 1; transform: translateX(-50%) scale(1.15); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Stars -->
+  <div class="stars" id="stars"></div>
+
+  <!-- Embers -->
+  <div class="embers" id="embers"></div>
+
+  <!-- Content -->
+  <div class="loader-content">
+    <div class="glow"></div>
+    <div class="fire-icon">&#128293;</div>
+    <div class="title">FIRE Calculator</div>
+    <div class="subtitle">Igniting your financial future</div>
+    <div class="progress-container">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+    <div class="tip" id="tip"></div>
+  </div>
+
+  <script>
+    (function() {
+      // Generate stars
+      var starsEl = document.getElementById('stars');
+      for (var i = 0; i < 60; i++) {
+        var s = document.createElement('div');
+        s.className = 'star';
+        s.style.left = Math.random() * 100 + '%';
+        s.style.top = Math.random() * 100 + '%';
+        s.style.setProperty('--dur', (2 + Math.random() * 4) + 's');
+        s.style.setProperty('--max-o', (0.3 + Math.random() * 0.7).toFixed(2));
+        s.style.animationDelay = (Math.random() * 5) + 's';
+        s.style.width = s.style.height = (1 + Math.random() * 2) + 'px';
+        starsEl.appendChild(s);
+      }
+
+      // Generate embers
+      var embersEl = document.getElementById('embers');
+      var emberColors = ['#f59e0b', '#ef4444', '#f97316', '#fbbf24', '#dc2626'];
+      for (var i = 0; i < 15; i++) {
+        var e = document.createElement('div');
+        e.className = 'ember';
+        e.style.left = (20 + Math.random() * 60) + '%';
+        e.style.setProperty('--size', (3 + Math.random() * 5) + 'px');
+        e.style.setProperty('--dur', (4 + Math.random() * 6) + 's');
+        e.style.setProperty('--delay', (Math.random() * 5) + 's');
+        e.style.setProperty('--drift', (Math.random() * 80 - 40) + 'px');
+        e.style.setProperty('--color', emberColors[Math.floor(Math.random() * emberColors.length)]);
+        embersEl.appendChild(e);
+      }
+
+      // Tips
+      var tips = [
+        'The average FIRE achiever saves 50-70% of their income.',
+        'The 4% rule: withdraw 4% annually for a 30-year retirement.',
+        'Coast FIRE means your investments grow to your target without new contributions.',
+        'Geographic arbitrage can shave years off your FIRE timeline.',
+        'Every $100/month saved can mean retiring 2 years earlier.'
+      ];
+      document.getElementById('tip').textContent = tips[Math.floor(Math.random() * tips.length)];
+
+      // Progress + readiness check
+      var fill = document.getElementById('progress-fill');
+      var startTime = Date.now();
+      var MIN_WAIT = 3000;
+      var serverReady = false;
+      var progressPct = 0;
+
+      // Animate progress to 90% over 2.5s, then hold until ready
+      var progressInterval = setInterval(function() {
+        var elapsed = Date.now() - startTime;
+        if (!serverReady) {
+          progressPct = Math.min(90, (elapsed / 2500) * 90);
+        } else {
+          progressPct = Math.min(100, progressPct + 5);
+        }
+        fill.style.width = progressPct + '%';
+
+        if (progressPct >= 100 && elapsed >= MIN_WAIT) {
+          clearInterval(progressInterval);
+          window.location.href = 'index.html';
+        }
+      }, 50);
+
+      // Poll the server
+      function checkServer() {
+        var xhr = new XMLHttpRequest();
+        xhr.open('HEAD', 'index.html', true);
+        xhr.timeout = 1000;
+        xhr.onload = function() {
+          if (xhr.status === 200) {
+            serverReady = true;
+          } else {
+            setTimeout(checkServer, 500);
+          }
+        };
+        xhr.onerror = function() { setTimeout(checkServer, 500); };
+        xhr.ontimeout = function() { setTimeout(checkServer, 500); };
+        xhr.send();
+      }
+      checkServer();
+    })();
+  </script>
+</body>
+</html>
