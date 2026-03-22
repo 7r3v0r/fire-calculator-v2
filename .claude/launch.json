@@ -1,0 +1,18 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "fire-app",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": ["-c", "powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'C:/Users/trevo/OneDrive/Desktop/zClaude Work Area/Finance HTML App/serve.ps1'"],
+      "port": 9000,
+      "autoPort": false
+    },
+    {
+      "name": "portfolio",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "9001"],
+      "port": 9001
+    }
+  ]
+}
