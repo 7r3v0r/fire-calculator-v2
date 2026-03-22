@@ -1,0 +1,1360 @@
+/* ========================================================================
+   Income & Expenses Module — Shared-Label Grid Layout
+   A spreadsheet-like grid where labels are in the first column and each
+   person's inputs occupy subsequent columns. Controlled by --person-count.
+   ======================================================================== */
+
+/* ========== CSS VARIABLES (standalone fallbacks) ========== */
+
+:root {
+  --bg-primary: #fafaf9;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #f5f5f4;
+  --text-primary: #1c1917;
+  --text-secondary: #57534e;
+  --text-muted: #a8a29e;
+  --text-inverse: #1c1917;
+  --accent-green: #22c55e;
+  --accent-amber: #f59e0b;
+  --accent-orange: #f97316;
+  --accent-blue: #3b82f6;
+  --accent-red: #ef4444;
+  --accent-purple: #a855f7;
+  --border: #e7e5e4;
+  --shadow: rgba(0, 0, 0, 0.05);
+  --glow-warm: rgba(245, 158, 11, 0);
+  --font-main: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --transition: 200ms ease;
+}
+
+[data-theme="dark"] {
+  --bg-primary: #0f1117;
+  --bg-secondary: #1a1d28;
+  --bg-tertiary: #242836;
+  --text-primary: #f5f5f4;
+  --text-secondary: #a8a29e;
+  --text-muted: #78716c;
+  --text-inverse: #1c1917;
+  --border: #2a2e3a;
+  --shadow: rgba(0, 0, 0, 0.3);
+  --glow-warm: rgba(245, 158, 11, 0.15);
+}
+
+/* ========== BASE RESET ========== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body.ie-standalone {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  font-size: 16px;
+  line-height: 1.5;
+  transition: background-color var(--transition), color var(--transition);
+}
+
+/* ========== STANDALONE HEADER ========== */
+
+.ie-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 2rem;
+  background-color: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.ie-header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ie-logo {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ie-logo-text {
+  background: linear-gradient(135deg, var(--accent-orange), var(--accent-amber));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.ie-header-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* ========== LAYOUT ========== */
+
+.ie-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.ie-container.ie-single-layout {
+  max-width: 800px;
+}
+
+/* ========== PAGE HEADER ========== */
+
+.ie-page-header {
+  margin-bottom: 0.5rem;
+}
+
+.ie-page-header h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin: 0 0 0.25rem;
+  line-height: 1.3;
+}
+
+.ie-page-subtitle {
+  color: var(--text-secondary);
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+/* ========== HOUSEHOLD TYPE SELECTOR ========== */
+
+.ie-household-selector {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  box-shadow: 0 1px 3px var(--shadow);
+}
+
+.ie-household-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.75rem;
+}
+
+.ie-household-cards {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.ie-household-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 1rem 0.75rem;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-primary);
+  color: var(--text-secondary);
+  font-family: var(--font-main);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.ie-household-card:hover {
+  border-color: color-mix(in srgb, var(--border) 50%, var(--accent-amber) 50%);
+  background-color: var(--bg-tertiary);
+}
+
+.ie-household-card.active {
+  border-color: var(--accent-amber);
+  background-color: rgba(245, 158, 11, 0.06);
+  color: var(--text-primary);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
+}
+
+[data-theme="dark"] .ie-household-card.active {
+  background-color: rgba(245, 158, 11, 0.1);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+}
+
+.ie-household-icon {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.ie-household-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* ========================================================================
+   SHARED-LABEL GRID
+   The core layout: labels in col 1, person inputs in cols 2..N
+   ======================================================================== */
+
+.ie-grid-wrapper {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 3px var(--shadow);
+  overflow: hidden;
+}
+
+/* Hidden by default on desktop; shown via media query on mobile */
+.ie-mobile-stacked {
+  display: none;
+}
+
+.ie-grid {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) repeat(var(--person-count, 1), minmax(150px, 1fr));
+  gap: 0;
+  --person-count: 1;
+}
+
+/* ========== PERSON HEADER ROW ========== */
+
+.ie-grid-person-header {
+  display: contents;
+}
+
+/* Empty label cell in header row */
+.ie-grid-person-header .ie-grid-label-cell {
+  background-color: var(--bg-tertiary);
+  border-bottom: 2px solid var(--border);
+  padding: 0.75rem 1rem;
+}
+
+.ie-grid-person-cell {
+  background-color: var(--bg-tertiary);
+  border-bottom: 2px solid var(--border);
+  padding: 0.75rem 0.75rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* Person name (click to edit) */
+.ie-person-name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  cursor: pointer;
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  transition: all var(--transition);
+}
+
+.ie-person-name:hover {
+  background-color: var(--bg-secondary);
+  border-color: var(--border);
+}
+
+.ie-person-name-input {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  padding: 0.15rem 0.4rem;
+  border: 1px solid var(--accent-amber);
+  border-radius: 4px;
+  background-color: var(--bg-primary);
+  font-family: var(--font-main);
+  outline: none;
+  width: 140px;
+  text-align: center;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
+}
+
+/* Frequency select in person header */
+.ie-person-freq-select {
+  padding: 0.3rem 1.8rem 0.3rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: border-color var(--transition);
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23a8a29e' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.5rem center;
+}
+
+.ie-person-freq-select:focus {
+  outline: none;
+  border-color: var(--accent-amber);
+}
+
+/* Pay period dates */
+.ie-person-pay-dates {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* ========== SECTION HEADER ROW ========== */
+
+.ie-grid-section-header {
+  display: contents;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Label cell in the section header (col 1) */
+.ie-grid-section-label-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1rem 0.7rem 1.25rem;
+  background-color: var(--bg-tertiary);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  transition: background-color var(--transition);
+}
+
+.ie-grid-section-label-cell:hover,
+.ie-grid-section-header:hover .ie-grid-section-label-cell,
+.ie-grid-section-header:hover .ie-grid-section-total-cell {
+  background-color: color-mix(in srgb, var(--bg-tertiary) 85%, var(--accent-amber) 15%);
+}
+
+/* Total cell in the section header (person columns) */
+.ie-grid-section-total-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.7rem 0.75rem;
+  background-color: var(--bg-tertiary);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  transition: background-color var(--transition);
+}
+
+.ie-section-icon {
+  font-size: 1.05rem;
+}
+
+.ie-section-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin: 0;
+  flex: 1;
+}
+
+.ie-section-person-total {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--accent-amber);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.ie-section-person-total.negative {
+  color: var(--accent-red);
+}
+
+.ie-section-person-total.positive {
+  color: var(--accent-green);
+}
+
+.ie-section-chevron {
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  transition: transform var(--transition);
+  display: flex;
+  align-items: center;
+}
+
+.ie-section-collapsed .ie-section-chevron {
+  transform: rotate(-90deg);
+}
+
+/* ========== FIELD ROWS ========== */
+
+.ie-grid-row {
+  display: contents;
+}
+
+/* Label cell (first column) */
+.ie-grid-label-cell {
+  padding: 0.4rem 1rem 0.4rem 1.5rem;
+  display: flex;
+  align-items: center;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent 50%);
+  min-height: 40px;
+}
+
+.ie-grid-label-cell .ie-label-hint {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-weight: 400;
+  margin-left: 0.3rem;
+}
+
+/* Input cell (person columns) */
+.ie-grid-input-cell {
+  padding: 0.35rem 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: stretch;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent 50%);
+  min-height: 40px;
+}
+
+/* Alternating row tinting */
+.ie-grid-row:nth-child(even) .ie-grid-label-cell,
+.ie-grid-row:nth-child(even) .ie-grid-input-cell {
+  background-color: color-mix(in srgb, var(--bg-tertiary) 30%, transparent 70%);
+}
+
+/* ========== CURRENCY INPUT ========== */
+
+.ie-currency-input {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ie-currency-input .ie-currency-symbol {
+  position: absolute;
+  left: 0.55rem;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.ie-currency-input input {
+  width: 100%;
+  padding: 0.4rem 0.5rem 0.4rem 1.2rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  text-align: right;
+}
+
+.ie-currency-input input:focus {
+  outline: none;
+  border-color: var(--accent-amber);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
+}
+
+.ie-currency-input input::placeholder {
+  color: var(--text-muted);
+  text-align: right;
+}
+
+/* ========== PERCENT INPUT ========== */
+
+.ie-percent-input {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.ie-percent-input input {
+  width: 100%;
+  padding: 0.4rem 1.6rem 0.4rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  text-align: right;
+}
+
+.ie-percent-input input:focus {
+  outline: none;
+  border-color: var(--accent-amber);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
+}
+
+.ie-percent-input .ie-percent-symbol {
+  position: absolute;
+  right: 0.55rem;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+  pointer-events: none;
+}
+
+/* ========== MODE TOGGLE ($/% and per-paycheck/annual) ========== */
+
+.ie-mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  background-color: var(--bg-tertiary);
+  border-radius: 6px;
+  padding: 2px;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.ie-mode-toggle button {
+  padding: 0.3rem 0.5rem;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-main);
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+
+.ie-mode-toggle button.active {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  box-shadow: 0 1px 2px var(--shadow);
+}
+
+/* ========== SELECT FIELDS ========== */
+
+.ie-select {
+  padding: 0.4rem 2rem 0.4rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: border-color var(--transition);
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23a8a29e' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.5rem center;
+}
+
+.ie-select:focus {
+  outline: none;
+  border-color: var(--accent-amber);
+}
+
+/* ========== HOURLY RATE ROW ========== */
+
+.ie-hourly-toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.ie-hourly-toggle-label input[type="checkbox"] {
+  accent-color: var(--accent-amber);
+}
+
+.ie-hourly-group {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  width: 100%;
+}
+
+.ie-hourly-group .ie-inline-input {
+  width: 65px;
+  padding: 0.3rem 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  font-size: 0.78rem;
+  text-align: right;
+  transition: border-color var(--transition);
+}
+
+.ie-hourly-group .ie-inline-input:focus {
+  outline: none;
+  border-color: var(--accent-amber);
+}
+
+.ie-hourly-group span {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* ========== 401(K) TOGGLE ROW ========== */
+
+.ie-401k-input-group {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: 100%;
+}
+
+.ie-401k-input-group .ie-currency-input {
+  flex: 1;
+}
+
+.ie-401k-input-group .ie-mode-toggle {
+  flex-shrink: 0;
+}
+
+/* ========== BONUS GRID ROWS (label col + person input cols) ========== */
+
+.ie-bonus-grid-rows {
+  display: contents;
+}
+
+.ie-bonus-label-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+}
+
+.ie-bonus-name-label {
+  flex: 1;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.ie-bonus-name-label:hover {
+  border-color: var(--border);
+  background-color: var(--bg-primary);
+}
+
+.ie-bonus-name-label:focus {
+  outline: none;
+  border-color: var(--accent-amber);
+  background-color: var(--bg-primary);
+}
+
+.ie-bonus-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: 100%;
+}
+
+.ie-bonus-input-wrap .ie-bonus-month {
+  flex: 0 0 auto;
+  min-width: 60px;
+}
+
+.ie-bonus-input-wrap .ie-currency-input {
+  flex: 1;
+}
+
+/* Mobile bonus list */
+.ie-bonus-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 100%;
+}
+
+.ie-bonus-entry {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  animation: ie-fade-in 200ms ease;
+}
+
+.ie-bonus-name {
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  font-size: 0.78rem;
+  transition: border-color var(--transition);
+}
+
+.ie-bonus-name:focus {
+  outline: none;
+  border-color: var(--accent-amber);
+}
+
+.ie-bonus-month {
+  padding: 0.35rem 1.5rem 0.35rem 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: border-color var(--transition);
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23a8a29e' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.4rem center;
+}
+
+.ie-bonus-month:focus {
+  outline: none;
+  border-color: var(--accent-amber);
+}
+
+/* ========== CUSTOM DEDUCTION ROWS ========== */
+
+.ie-custom-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 100%;
+}
+
+.ie-custom-entry {
+  display: grid;
+  grid-template-columns: 1fr 80px auto;
+  gap: 0.3rem;
+  align-items: center;
+  animation: ie-fade-in 200ms ease;
+}
+
+.ie-custom-name {
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  font-size: 0.78rem;
+  transition: border-color var(--transition);
+}
+
+.ie-custom-name:focus {
+  outline: none;
+  border-color: var(--accent-amber);
+}
+
+/* ========== ADD / DELETE BUTTONS ========== */
+
+.ie-add-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.5rem;
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-main);
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition);
+  width: 100%;
+  justify-content: center;
+}
+
+.ie-add-btn:hover {
+  border-color: var(--accent-amber);
+  color: var(--accent-amber);
+  background-color: rgba(245, 158, 11, 0.04);
+}
+
+.ie-add-btn .ie-add-icon {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.ie-delete-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 0.2rem;
+  border-radius: 4px;
+  transition: all var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.ie-delete-btn:hover {
+  color: var(--accent-red);
+  background-color: rgba(239, 68, 68, 0.08);
+}
+
+/* ========== SECTION BODY (collapsible rows container) ========== */
+
+.ie-section-rows {
+  display: contents;
+}
+
+.ie-section-collapsed .ie-section-rows {
+  display: none;
+}
+
+/* ========== SUBSECTION DIVIDER (e.g., Bonuses, Custom) ========== */
+
+.ie-grid-subsection-label {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 1rem 0.2rem 1.5rem;
+  border-bottom: 1px dashed color-mix(in srgb, var(--border) 70%, transparent 30%);
+}
+
+.ie-subsection-text {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.ie-subsection-line {
+  flex: 1;
+  height: 1px;
+  background-color: var(--border);
+}
+
+/* ========== NET PAY SUMMARY ========== */
+
+.ie-summary {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 3px var(--shadow);
+  overflow: hidden;
+}
+
+.ie-summary-header {
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ie-summary-header h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ie-view-toggle {
+  display: inline-flex;
+  background-color: var(--bg-tertiary);
+  border-radius: 6px;
+  padding: 2px;
+}
+
+.ie-view-toggle button {
+  padding: 0.35rem 0.75rem;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-main);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.ie-view-toggle button.active {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  box-shadow: 0 1px 2px var(--shadow);
+}
+
+/* Waterfall breakdown */
+.ie-summary-body {
+  padding: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.ie-waterfall {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ie-waterfall-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.6rem 0;
+}
+
+.ie-waterfall-row.ie-waterfall-divider {
+  border-top: 1px solid var(--border);
+  padding-top: 0.75rem;
+}
+
+.ie-waterfall-label {
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.ie-waterfall-arrow {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.ie-waterfall-amount {
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  min-width: 100px;
+}
+
+.ie-waterfall-amount.gross { color: var(--accent-green); }
+.ie-waterfall-amount.deduction { color: var(--accent-red); }
+.ie-waterfall-amount.net { color: var(--accent-amber); }
+
+/* ========== PERSON BREAKDOWNS (multi-person summary) ========== */
+
+.ie-person-breakdowns {
+  margin-bottom: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  animation: ie-fade-in 200ms ease;
+}
+
+.ie-person-breakdown-card {
+  background-color: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem;
+}
+
+.ie-person-breakdown-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.ie-person-breakdown-name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ie-person-breakdown-net {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--accent-amber);
+  font-variant-numeric: tabular-nums;
+}
+
+.ie-person-breakdown-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  padding: 0.15rem 0;
+}
+
+.ie-person-breakdown-row span:last-child {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.ie-household-combined-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.25rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Net pay hero */
+.ie-net-pay-hero {
+  margin-top: 1rem;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(249, 115, 22, 0.05));
+  border-radius: var(--radius);
+  text-align: center;
+  border: 1px solid rgba(245, 158, 11, 0.15);
+}
+
+[data-theme="dark"] .ie-net-pay-hero {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(249, 115, 22, 0.06));
+  border-color: rgba(245, 158, 11, 0.2);
+}
+
+.ie-net-pay-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.25rem;
+}
+
+.ie-net-pay-amount {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--accent-amber);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.ie-net-pay-sub {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+}
+
+/* Stacked bar */
+.ie-bar-container {
+  margin-top: 1.25rem;
+}
+
+.ie-bar-label-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-bottom: 0.4rem;
+}
+
+.ie-stacked-bar {
+  display: flex;
+  height: 24px;
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: var(--bg-tertiary);
+}
+
+.ie-bar-segment {
+  height: 100%;
+  transition: width 400ms ease;
+  position: relative;
+}
+
+.ie-bar-segment.pretax { background-color: var(--accent-blue); }
+.ie-bar-segment.taxes { background-color: var(--accent-red); }
+.ie-bar-segment.posttax { background-color: var(--accent-purple); }
+.ie-bar-segment.net { background-color: var(--accent-green); }
+
+.ie-bar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.ie-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.ie-legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.ie-legend-dot.pretax { background-color: var(--accent-blue); }
+.ie-legend-dot.taxes { background-color: var(--accent-red); }
+.ie-legend-dot.posttax { background-color: var(--accent-purple); }
+.ie-legend-dot.net { background-color: var(--accent-green); }
+
+/* ========== BUTTONS ========== */
+
+.ie-btn-primary {
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  font-family: var(--font-main);
+  background-color: var(--accent-amber);
+  color: var(--text-inverse, #1c1917);
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.2);
+  transition: all var(--transition);
+}
+
+.ie-btn-primary:hover {
+  background-color: var(--accent-orange);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+  transform: translateY(-1px);
+}
+
+.ie-btn-primary:active {
+  transform: translateY(0);
+}
+
+.ie-btn-icon {
+  background: none;
+  border: none;
+  padding: 0.5rem;
+  cursor: pointer;
+  font-size: 1.25rem;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  transition: background-color var(--transition);
+}
+
+.ie-btn-icon:hover {
+  background-color: var(--bg-tertiary);
+}
+
+/* ========== TOAST ========== */
+
+.ie-toast-container {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ie-toast {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 1rem;
+  box-shadow: 0 4px 16px var(--shadow);
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  animation: ie-slide-in 300ms ease;
+  max-width: 360px;
+}
+
+.ie-toast.success { border-left: 3px solid var(--accent-green); }
+.ie-toast.error { border-left: 3px solid var(--accent-red); }
+.ie-toast.info { border-left: 3px solid var(--accent-blue); }
+
+/* ========== FOOTER ========== */
+
+.ie-footer {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+/* ========== ANIMATIONS ========== */
+
+@keyframes ie-fade-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ie-slide-in {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* ========== RESPONSIVE: MOBILE STACKED LAYOUT ========== */
+
+@media (max-width: 768px) {
+  .ie-container {
+    padding: 1rem;
+  }
+
+  .ie-header {
+    padding: 1rem;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  /* Hide the grid, show mobile stacked layout */
+  .ie-grid-wrapper {
+    display: none;
+  }
+
+  .ie-mobile-stacked {
+    display: flex !important;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .ie-mobile-person {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 1px 3px var(--shadow);
+    overflow: hidden;
+  }
+
+  .ie-mobile-person-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.85rem 1rem;
+    background-color: var(--bg-tertiary);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .ie-mobile-person-header .ie-person-name {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .ie-mobile-section {
+    border-top: 1px solid var(--border);
+  }
+
+  .ie-mobile-section:first-of-type {
+    border-top: none;
+  }
+
+  .ie-mobile-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.7rem 1rem;
+    cursor: pointer;
+    user-select: none;
+    background-color: var(--bg-tertiary);
+  }
+
+  .ie-mobile-section-header:hover {
+    background-color: color-mix(in srgb, var(--bg-tertiary) 85%, var(--accent-amber) 15%);
+  }
+
+  .ie-mobile-section-body {
+    padding: 0.75rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    transition: max-height 300ms ease, opacity 200ms ease;
+  }
+
+  .ie-mobile-section.collapsed .ie-mobile-section-body {
+    display: none;
+  }
+
+  .ie-mobile-section.collapsed .ie-section-chevron {
+    transform: rotate(-90deg);
+  }
+
+  .ie-mobile-field-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.3rem;
+  }
+
+  .ie-mobile-field-label {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .ie-net-pay-amount {
+    font-size: 2rem;
+  }
+
+  .ie-summary-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .ie-waterfall-row {
+    grid-template-columns: 1fr auto;
+  }
+
+  .ie-waterfall-arrow {
+    display: none;
+  }
+
+  .ie-bar-legend {
+    gap: 0.5rem;
+  }
+
+  .ie-household-cards {
+    flex-direction: column;
+  }
+
+  .ie-household-card {
+    flex-direction: row;
+    justify-content: center;
+    padding: 0.75rem 1rem;
+  }
+}
+
+/* Desktop: hide mobile stacked layout */
+@media (min-width: 769px) {
+  .ie-mobile-stacked {
+    display: none !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .ie-page-header h1 {
+    font-size: 1.4rem;
+  }
+}
