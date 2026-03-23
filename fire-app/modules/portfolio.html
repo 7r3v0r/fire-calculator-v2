@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portfolio Tracker - FIRE Calculator</title>
+
+  <!-- App Styles -->
+  <link rel="stylesheet" href="../styles/main.css">
+  <link rel="stylesheet" href="../styles/components.css">
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75'>📊</text></svg>">
+
+  <style>
+    /* ========== STANDALONE PAGE LAYOUT ========== */
+    body {
+      min-height: 100vh;
+    }
+
+    .portfolio-standalone {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    .portfolio-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+    }
+
+    .portfolio-top-bar .app-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .portfolio-top-bar .logo-text {
+      color: var(--accent-orange);
+      background: linear-gradient(135deg, var(--accent-orange), var(--accent-amber));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ========== HOLDINGS TABLE ========== */
+    .holding-row {
+      display: grid;
+      grid-template-columns: 36px 100px 90px 110px 120px 40px;
+      gap: 0.5rem;
+      align-items: center;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .holding-row:last-child {
+      border-bottom: none;
+    }
+
+    .holding-header {
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.75rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .holding-header .holding-col {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .holding-input {
+      padding: 0.4rem 0.6rem !important;
+      font-size: 0.9rem !important;
+      width: 100%;
+    }
+
+    .holding-col-ticker .holding-input {
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    .holding-shares {
+      font-weight: 600;
+      color: var(--text-primary);
+      font-size: 0.9rem;
+    }
+
+    .holding-price {
+      font-weight: 500;
+      color: var(--text-primary);
+      font-size: 0.9rem;
+    }
+
+    .holding-value {
+      font-weight: 600;
+      color: var(--text-primary);
+      font-size: 0.9rem;
+    }
+
+    .holding-error {
+      font-size: 0.8rem;
+      color: var(--accent-red);
+      font-style: italic;
+    }
+
+    /* ========== EXPAND / COLLAPSE ========== */
+    .btn-expand-holding {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      cursor: pointer;
+      padding: 0.25rem;
+      border-radius: var(--radius-sm);
+      transition: all var(--transition);
+      line-height: 1;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-expand-holding:hover {
+      color: var(--accent-amber);
+      background-color: rgba(245, 158, 11, 0.1);
+    }
+
+    .btn-expand-holding.expanded {
+      color: var(--accent-amber);
+    }
+
+    .holding-wrapper {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .holding-wrapper:last-child {
+      border-bottom: none;
+    }
+
+    .holding-wrapper .holding-row {
+      border-bottom: none;
+    }
+
+    /* ========== BALANCE PANEL ========== */
+    .balance-panel {
+      padding: 0 0 0.75rem 2.5rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .balance-table {
+      background: var(--bg-tertiary, rgba(0,0,0,0.02));
+      border-radius: var(--radius-sm);
+      padding: 0.75rem;
+    }
+
+    .balance-row {
+      display: grid;
+      grid-template-columns: 1fr 100px 36px;
+      gap: 0.5rem;
+      align-items: center;
+      padding: 0.35rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .balance-row:last-child {
+      border-bottom: none;
+    }
+
+    .balance-header {
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.5rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .balance-header .balance-col {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .balance-col-date {
+      font-size: 0.85rem;
+      color: var(--text-primary);
+    }
+
+    .balance-col-shares {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      text-align: right;
+    }
+
+    .balance-empty {
+      padding: 0.75rem 0;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-style: italic;
+    }
+
+    .btn-remove-balance {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 0.15rem 0.35rem;
+      border-radius: var(--radius-sm);
+      transition: all var(--transition);
+      line-height: 1;
+    }
+
+    .btn-remove-balance:hover {
+      color: var(--accent-red);
+      background-color: rgba(239, 68, 68, 0.1);
+    }
+
+    /* ========== BALANCE ADD ROW ========== */
+    .balance-add-row {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      margin-top: 0.5rem;
+      padding-top: 0.5rem;
+      border-top: 1px dashed var(--border);
+    }
+
+    .balance-date-input {
+      padding: 0.35rem 0.5rem !important;
+      font-size: 0.85rem !important;
+      width: auto;
+      min-width: 140px;
+    }
+
+    .balance-shares-input {
+      padding: 0.35rem 0.5rem !important;
+      font-size: 0.85rem !important;
+      width: 90px;
+    }
+
+    .btn-add-balance {
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1.5px solid var(--accent-amber);
+      background: none;
+      color: var(--accent-amber);
+      font-family: var(--font-main);
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn-add-balance:hover {
+      background-color: var(--accent-amber);
+      color: var(--text-inverse, #1c1917);
+    }
+
+    /* ========== REMOVE HOLDING ========== */
+    .btn-remove-holding {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.25rem;
+      cursor: pointer;
+      padding: 0.25rem 0.5rem;
+      border-radius: var(--radius-sm);
+      transition: all var(--transition);
+      line-height: 1;
+    }
+
+    .btn-remove-holding:hover {
+      color: var(--accent-red);
+      background-color: rgba(239, 68, 68, 0.1);
+    }
+
+    /* ========== ADD HOLDING ========== */
+    .btn-add-holding {
+      margin-top: 0.75rem;
+      padding: 0.6rem 1.25rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1.5px dashed var(--border);
+      background: none;
+      color: var(--text-secondary);
+      font-family: var(--font-main);
+      transition: all var(--transition);
+      width: 100%;
+    }
+
+    .btn-add-holding:hover {
+      border-color: var(--accent-amber);
+      color: var(--accent-amber);
+      background-color: rgba(245, 158, 11, 0.05);
+    }
+
+    /* ========== EMPTY STATE ========== */
+    .holdings-empty {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--text-muted);
+    }
+
+    .holdings-empty-icon {
+      font-size: 3rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .holdings-empty p {
+      margin: 0;
+      font-size: 0.95rem;
+    }
+
+    /* ========== SUMMARY ========== */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    .summary-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .summary-label {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .summary-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* ========== SETTINGS / REFRESH ========== */
+    .settings-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .settings-row .input-field {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .btn-refresh {
+      padding: 0.6rem 1.25rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      background-color: var(--accent-amber);
+      color: var(--text-inverse, #1c1917);
+      font-family: var(--font-main);
+      transition: all var(--transition);
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.2);
+      white-space: nowrap;
+    }
+
+    .btn-refresh:hover {
+      background-color: var(--accent-orange);
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+      transform: translateY(-1px);
+    }
+
+    .btn-refresh:active {
+      transform: translateY(0);
+    }
+
+    .refresh-status {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+    }
+
+    .refresh-status.loading { color: var(--accent-amber); }
+    .refresh-status.success { color: var(--accent-green); }
+    .refresh-status.partial { color: var(--accent-amber); }
+    .refresh-status.error { color: var(--accent-red); }
+
+    .last-refresh-display {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+    }
+
+    .last-refresh-display span {
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .api-help {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .api-help a {
+      color: var(--accent-amber);
+      text-decoration: none;
+    }
+
+    .api-help a:hover {
+      text-decoration: underline;
+    }
+
+    /* ========== API KEY STATUS ========== */
+    .api-key-status {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 0.25rem;
+    }
+
+    .api-key-status.unlocked { color: var(--accent-green); }
+    .api-key-status.locked { color: var(--accent-amber); }
+    .api-key-status.none { color: var(--text-muted); }
+
+    .settings-btn-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-save-key {
+      padding: 0.6rem 1.25rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      background-color: var(--accent-green);
+      color: #fff;
+      font-family: var(--font-main);
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn-save-key:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .btn-clear-key {
+      padding: 0.6rem 1.25rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1.5px solid var(--border);
+      background: none;
+      color: var(--text-secondary);
+      font-family: var(--font-main);
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn-clear-key:hover {
+      border-color: var(--accent-red);
+      color: var(--accent-red);
+    }
+
+    /* ========== PASSPHRASE MODAL ========== */
+    .passphrase-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+
+    .passphrase-modal {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    }
+
+    .passphrase-modal h3 {
+      margin: 0 0 0.5rem 0;
+      font-size: 1.1rem;
+    }
+
+    .passphrase-modal p {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin: 0 0 1.25rem 0;
+    }
+
+    .passphrase-modal .input-field {
+      width: 100%;
+      margin-bottom: 0.5rem;
+    }
+
+    .passphrase-error {
+      display: none;
+      color: var(--accent-red);
+      font-size: 0.85rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .passphrase-btns {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: flex-end;
+      margin-top: 1rem;
+    }
+
+    .passphrase-btns button {
+      padding: 0.6rem 1.25rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--font-main);
+      transition: all var(--transition);
+    }
+
+    .btn-passphrase-confirm {
+      border: none;
+      background-color: var(--accent-amber);
+      color: var(--text-inverse, #1c1917);
+    }
+
+    .btn-passphrase-confirm:hover {
+      background-color: var(--accent-orange);
+    }
+
+    .btn-passphrase-cancel {
+      border: 1.5px solid var(--border);
+      background: none;
+      color: var(--text-secondary);
+    }
+
+    .btn-passphrase-cancel:hover {
+      border-color: var(--text-secondary);
+    }
+
+    /* ========== FULL WIDTH CARD ========== */
+    .page-card-full {
+      grid-column: 1 / -1;
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 768px) {
+      .portfolio-standalone {
+        padding: 1rem;
+      }
+
+      .holding-row {
+        grid-template-columns: 28px 1fr 1fr;
+        gap: 0.5rem;
+        padding: 0.75rem 0;
+      }
+
+      .holding-header {
+        display: none;
+      }
+
+      .holding-col {
+        min-width: 0;
+      }
+
+      .holding-col-ticker {
+        grid-column: 2 / -1;
+      }
+
+      .holding-col-action {
+        justify-self: end;
+      }
+
+      .balance-panel {
+        padding-left: 1rem;
+      }
+
+      .balance-add-row {
+        flex-wrap: wrap;
+      }
+
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .settings-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="portfolio-standalone">
+
+    <!-- Top Bar -->
+    <div class="portfolio-top-bar">
+      <div class="app-logo">
+        <span style="font-size: 2rem;">📊</span>
+        <span class="logo-text">Portfolio Tracker</span>
+      </div>
+      <button class="btn-icon" id="portfolio-theme-toggle" title="Toggle dark mode">🌙</button>
+    </div>
+
+    <!-- Page Content -->
+    <div class="page active" id="page-portfolio">
+      <div class="page-header">
+        <h1>Portfolio Tracker</h1>
+        <p class="page-subtitle">Track your investment holdings with live market data.</p>
+      </div>
+
+      <div class="page-grid">
+
+        <!-- Holdings Card (full width) -->
+        <div class="page-card page-card-full">
+          <h2>📊 Holdings</h2>
+          <div class="page-card-body">
+            <div id="holdings-list"></div>
+
+            <div id="holdings-empty" class="holdings-empty">
+              <div class="holdings-empty-icon">📈</div>
+              <p>No holdings yet — add your first investment below.</p>
+            </div>
+
+            <button class="btn-add-holding" id="btn-add-holding">+ Add Holding</button>
+          </div>
+        </div>
+
+        <!-- Summary Card -->
+        <div class="page-card">
+          <h2>💰 Summary</h2>
+          <div class="page-card-body">
+            <div class="summary-grid">
+              <div class="summary-item">
+                <span class="summary-label">Total Market Value</span>
+                <span class="summary-value" id="portfolio-total-value">—</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">Holdings</span>
+                <span class="summary-value" id="portfolio-holdings-count">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Settings Card -->
+        <div class="page-card">
+          <h2>⚙️ Settings</h2>
+          <div class="page-card-body">
+            <div class="input-group">
+              <label for="input-portfolio-api-key">Finnhub API Key</label>
+              <input type="password" id="input-portfolio-api-key" class="input-field" placeholder="Paste your Finnhub API key here" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+              <span class="api-help">
+                Get a free API key at <a href="https://finnhub.io/register" target="_blank" rel="noopener">finnhub.io</a> — 60 requests/minute on the free tier.
+              </span>
+            </div>
+            <div class="settings-btn-row">
+              <button class="btn-save-key" id="btn-save-api-key">Save & Encrypt Key</button>
+              <button class="btn-clear-key" id="btn-clear-api-key">Clear Saved Key</button>
+            </div>
+            <div id="api-key-status" class="api-key-status none">No API key saved</div>
+            <hr style="border: none; border-top: 1px solid var(--border); margin: 1rem 0;">
+            <button class="btn-refresh" id="btn-refresh-prices">Refresh All Prices</button>
+            <div id="refresh-status" class="refresh-status"></div>
+            <div class="last-refresh-display">Last refreshed: <span id="last-refresh-time">Never</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Passphrase Modal -->
+  <div class="passphrase-overlay" id="passphrase-overlay">
+    <div class="passphrase-modal">
+      <h3 id="passphrase-title">Enter Passphrase</h3>
+      <p>Your API key is encrypted with this passphrase. It never leaves your browser.</p>
+      <input type="password" id="passphrase-input" class="input-field" placeholder="Enter passphrase" autocomplete="off">
+      <div id="passphrase-error" class="passphrase-error"></div>
+      <div class="passphrase-btns">
+        <button class="btn-passphrase-cancel" id="passphrase-cancel">Cancel</button>
+        <button class="btn-passphrase-confirm" id="passphrase-confirm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Portfolio Script -->
+  <script src="../scripts/portfolio.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      window.FirePortfolio.init();
+    });
+  </script>
+</body>
+</html>
