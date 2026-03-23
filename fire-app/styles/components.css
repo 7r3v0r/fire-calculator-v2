@@ -1155,6 +1155,106 @@
   font-size: 0.85rem;
 }
 
+/* ========== YNAB IMPORT ========== */
+
+.page-card-full {
+  grid-column: 1 / -1;
+}
+
+.ynab-summary {
+  margin-top: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  background-color: var(--bg-tertiary);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+}
+
+.ynab-summary-stats {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.ynab-summary-stats .stat {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ynab-summary-stats .stat-label {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.ynab-summary-stats .stat-value {
+  font-weight: 600;
+}
+
+.ynab-summary-stats .stat-value.outflow { color: var(--accent-red); }
+.ynab-summary-stats .stat-value.inflow { color: var(--accent-green); }
+
+.ynab-table-wrap {
+  margin-top: 1rem;
+  overflow-x: auto;
+  max-height: 480px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.ynab-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.ynab-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.ynab-table th {
+  background-color: var(--bg-tertiary);
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+  user-select: none;
+}
+
+.ynab-table th:hover {
+  color: var(--text-primary);
+}
+
+.ynab-table th.text-right,
+.ynab-table td.text-right {
+  text-align: right;
+}
+
+.ynab-table td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+}
+
+.ynab-table tbody tr:hover {
+  background-color: rgba(245, 158, 11, 0.04);
+}
+
+.ynab-table .amount-out { color: var(--accent-red); }
+.ynab-table .amount-in { color: var(--accent-green); }
+
 /* ========== FOOTER ========== */
 
 .app-footer {
