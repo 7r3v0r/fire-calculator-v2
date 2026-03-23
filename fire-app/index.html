@@ -67,6 +67,10 @@
         <span class="nav-icon">💰</span>
         <span class="nav-label">Income & Expenses</span>
       </button>
+      <button class="nav-btn" data-page="expenses">
+        <span class="nav-icon">📂</span>
+        <span class="nav-label">YNAB Import</span>
+      </button>
       <button class="nav-btn" data-page="assets">
         <span class="nav-icon">📈</span>
         <span class="nav-label">Assets</span>
@@ -316,6 +320,57 @@
                   <span class="slider-value"><span id="value-spending-retirement-rate">80</span>%</span>
                 </div>
                 <div class="helper-text">% of current spending in retirement</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PAGE: YNAB IMPORT ==================== -->
+      <div class="page" id="page-expenses">
+        <div class="page-header">
+          <h1>YNAB Import</h1>
+          <p class="page-subtitle">Upload your YNAB transaction export to organize and categorize spending.</p>
+        </div>
+
+        <div class="page-grid">
+          <!-- Upload Card -->
+          <div class="page-card page-card-full">
+            <h2>📂 Upload Transactions</h2>
+            <div class="page-card-body">
+              <div class="drop-zone" id="ynab-drop-zone">
+                <div class="drop-zone-content">
+                  <div class="drop-zone-icon">📁</div>
+                  <p>Drop your YNAB transaction export here</p>
+                  <p class="helper-text">or click to browse (.csv)</p>
+                </div>
+                <input type="file" id="ynab-file-input" class="file-input-hidden" accept=".csv" hidden>
+              </div>
+
+              <!-- Summary bar (hidden until upload) -->
+              <div class="ynab-summary" id="ynab-summary" hidden>
+                <div class="ynab-summary-stats" id="ynab-summary-stats"></div>
+                <div class="ynab-summary-actions">
+                  <button class="btn-secondary btn-sm" id="ynab-clear">Clear</button>
+                </div>
+              </div>
+
+              <!-- Transaction table (hidden until upload) -->
+              <div class="ynab-table-wrap" id="ynab-table-wrap" hidden>
+                <table class="ynab-table" id="ynab-table">
+                  <thead>
+                    <tr>
+                      <th data-sort="date">Date ↕</th>
+                      <th data-sort="payee">Payee ↕</th>
+                      <th data-sort="categoryGroup">Group ↕</th>
+                      <th data-sort="category">Category ↕</th>
+                      <th data-sort="outflow" class="text-right">Outflow ↕</th>
+                      <th data-sort="inflow" class="text-right">Inflow ↕</th>
+                      <th data-sort="account">Account ↕</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ynab-table-body"></tbody>
+                </table>
               </div>
             </div>
           </div>
