@@ -1,0 +1,52 @@
+[
+  {
+    "id": "lean",
+    "name": "Lean FIRE",
+    "emoji": "🍃",
+    "description": "Minimize expenses, maximize savings rate. Live frugally in retirement with $25-40k/year spending.",
+    "expenseMultiplier": 0.6,
+    "hasPartTimeIncome": false,
+    "isCoast": false,
+    "color": "#22c55e"
+  },
+  {
+    "id": "regular",
+    "name": "Regular FIRE",
+    "emoji": "📊",
+    "description": "Balanced approach maintaining current lifestyle. Target 25x annual expenses.",
+    "expenseMultiplier": 1.0,
+    "hasPartTimeIncome": false,
+    "isCoast": false,
+    "color": "#f59e0b"
+  },
+  {
+    "id": "fat",
+    "name": "Fat FIRE",
+    "emoji": "🎯",
+    "description": "Comfortable retirement with $100k+ annual spending. More cushion, more flexibility.",
+    "expenseMultiplier": 1.5,
+    "hasPartTimeIncome": false,
+    "isCoast": false,
+    "color": "#f97316"
+  },
+  {
+    "id": "barista",
+    "name": "Barista FIRE",
+    "emoji": "☕",
+    "description": "Semi-retirement with part-time work covering some expenses. Reduces portfolio needs.",
+    "expenseMultiplier": 0.8,
+    "hasPartTimeIncome": true,
+    "isCoast": false,
+    "color": "#a855f7"
+  },
+  {
+    "id": "coast",
+    "name": "Coast FIRE",
+    "emoji": "🌊",
+    "description": "Save enough early that compound growth reaches your FIRE number by retirement age with no additional savings.",
+    "expenseMultiplier": 1.0,
+    "hasPartTimeIncome": false,
+    "isCoast": true,
+    "color": "#3b82f6"
+  }
+]
