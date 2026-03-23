@@ -472,164 +472,21 @@
       <div class="page" id="page-retirement">
         <div class="page-header">
           <h1>Retirement Builder</h1>
-          <p class="page-subtitle">Configure your FIRE strategy, assumptions, and compare locations.</p>
+          <p class="page-subtitle">Comprehensive FIRE planning with scenario management, geographic arbitrage, and Monte Carlo simulation.</p>
         </div>
 
         <div class="page-grid">
-          <!-- FIRE Type Selector -->
-          <div class="page-card">
-            <h2>🔥 Your FIRE Type</h2>
-            <div class="page-card-body">
-              <div class="variant-cards-grid">
-                <div class="variant-card" data-variant="lean">
-                  <div class="variant-icon">🍃</div>
-                  <div class="variant-name">Lean</div>
-                  <div class="variant-desc">Minimal spending, max savings</div>
-                </div>
-                <div class="variant-card" data-variant="regular">
-                  <div class="variant-icon">📊</div>
-                  <div class="variant-name">Regular</div>
-                  <div class="variant-desc">Balanced approach</div>
-                </div>
-                <div class="variant-card" data-variant="fat">
-                  <div class="variant-icon">🎯</div>
-                  <div class="variant-name">Fat</div>
-                  <div class="variant-desc">Comfortable lifestyle</div>
-                </div>
-                <div class="variant-card" data-variant="barista">
-                  <div class="variant-icon">☕</div>
-                  <div class="variant-name">Barista</div>
-                  <div class="variant-desc">Semi-retirement work</div>
-                </div>
-                <div class="variant-card" data-variant="coast">
-                  <div class="variant-icon">🌊</div>
-                  <div class="variant-name">Coast</div>
-                  <div class="variant-desc">Coast to FIRE</div>
-                </div>
-              </div>
-              <button class="btn-primary btn-full" id="btn-quiz">Discover Your FIRE Type</button>
-            </div>
-          </div>
-
-          <!-- Assumptions -->
-          <div class="page-card">
-            <h2>⚙️ Assumptions</h2>
-            <div class="page-card-body">
-              <div class="slider-group">
-                <label for="input-assumptions-return">Annual Investment Return</label>
-                <div class="slider-with-value">
-                  <input type="range" id="input-assumptions-return" class="slider-field" min="1" max="15" step="0.5" value="7">
-                  <span class="slider-value"><span id="value-assumptions-return">7</span>%</span>
-                </div>
-              </div>
-              <div class="slider-group">
-                <label for="input-assumptions-swr">Safe Withdrawal Rate (SWR)</label>
-                <div class="slider-with-value">
-                  <input type="range" id="input-assumptions-swr" class="slider-field" min="2" max="6" step="0.1" value="4">
-                  <span class="slider-value"><span id="value-assumptions-swr">4</span>%</span>
-                </div>
-                <div class="helper-text">Annual withdrawal from retirement funds</div>
-              </div>
-              <div class="slider-group">
-                <label for="input-assumptions-inflation">Annual Inflation Rate</label>
-                <div class="slider-with-value">
-                  <input type="range" id="input-assumptions-inflation" class="slider-field" min="0" max="8" step="0.5" value="3">
-                  <span class="slider-value"><span id="value-assumptions-inflation">3</span>%</span>
-                </div>
-              </div>
-              <div class="slider-group">
-                <label for="input-assumptions-tax-rate">Retirement Tax Rate</label>
-                <div class="slider-with-value">
-                  <input type="range" id="input-assumptions-tax-rate" class="slider-field" min="0" max="40" step="1" value="15">
-                  <span class="slider-value"><span id="value-assumptions-tax-rate">15</span>%</span>
-                </div>
-              </div>
-              <div class="input-group">
-                <label for="input-assumptions-current-age">Current Age</label>
-                <input type="number" id="input-assumptions-current-age" class="input-field" placeholder="30" min="18" max="100" step="1">
-              </div>
-              <div class="input-group">
-                <label for="input-assumptions-target-age">Target Retirement Age</label>
-                <input type="number" id="input-assumptions-target-age" class="input-field" placeholder="55" min="18" max="120" step="1">
-              </div>
-            </div>
-          </div>
-
-          <!-- Display Toggle -->
-          <div class="page-card">
-            <h2>🎛️ Display Settings</h2>
-            <div class="page-card-body">
-              <div class="display-toggle">
-                <label class="toggle-label">
-                  <span>Display in:</span>
-                  <div class="toggle-group">
-                    <label class="toggle-option">
-                      <input type="radio" name="display-mode" value="real" checked>
-                      <span>Current Dollars</span>
-                    </label>
-                    <label class="toggle-option">
-                      <input type="radio" name="display-mode" value="nominal">
-                      <span>Nominal Dollars</span>
-                    </label>
-                  </div>
-                </label>
-              </div>
-            </div>
+          <div class="page-card" style="grid-column: 1 / -1; text-align: center; padding: 3rem 2rem;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">🔥</div>
+            <h2 style="margin-bottom: 0.5rem;">Launch Retirement Builder</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem; max-width: 500px; margin-left: auto; margin-right: auto;">
+              Plan your path to financial independence with detailed projections, healthcare bridge planning, Roth conversion strategies, and location-based cost analysis.
+            </p>
+            <a href="modules/retirement-builder.html" class="btn-primary" style="display: inline-block; padding: 0.75rem 2rem; text-decoration: none; font-size: 1rem;">
+              Open Retirement Builder →
+            </a>
           </div>
         </div>
-
-        <!-- Location Comparison (full width below cards) -->
-        <section class="location-comparison" id="location-comparison">
-          <h2>Cost of Living Comparison</h2>
-          <p style="color:var(--text-secondary);margin-bottom:1rem">Compare 534 cities worldwide. See how relocating changes your FIRE timeline.</p>
-
-          <div class="location-filters" id="location-filters">
-            <button class="btn-secondary btn-sm active" data-region="all">All</button>
-            <button class="btn-secondary btn-sm" data-region="us">United States</button>
-            <button class="btn-secondary btn-sm" data-region="canada">Canada</button>
-            <button class="btn-secondary btn-sm" data-region="europe">Europe</button>
-            <button class="btn-secondary btn-sm" data-region="asia">Asia</button>
-            <button class="btn-secondary btn-sm" data-region="latam">Latin America</button>
-            <button class="btn-secondary btn-sm" data-region="other">Other</button>
-          </div>
-
-          <div class="location-inputs">
-            <div class="location-selector">
-              <label for="current-location">Current Location:</label>
-              <div class="location-search-wrap">
-                <input type="text" id="current-location" class="input-field" placeholder="Search city..." autocomplete="off">
-                <div class="location-dropdown" id="current-location-dropdown"></div>
-              </div>
-              <div class="location-selected" id="current-location-selected"></div>
-            </div>
-            <div class="location-selector">
-              <label for="retirement-location">Retirement Location:</label>
-              <div class="location-search-wrap">
-                <input type="text" id="retirement-location" class="input-field" placeholder="Search city..." autocomplete="off">
-                <div class="location-dropdown" id="retirement-location-dropdown"></div>
-              </div>
-              <div class="location-selected" id="retirement-location-selected"></div>
-            </div>
-          </div>
-
-          <div class="location-results" id="location-results"></div>
-        </section>
-
-        <!-- Document Upload -->
-        <section class="page-card" style="margin-top: 1.5rem;">
-          <h2>📄 Documents</h2>
-          <div class="page-card-body">
-            <div class="drop-zone" id="drop-zone">
-              <div class="drop-zone-content">
-                <div class="drop-zone-icon">📁</div>
-                <p>Drag PDF or CSV files here</p>
-                <p class="helper-text">or click to browse</p>
-              </div>
-              <input type="file" id="file-input" class="file-input-hidden" accept=".pdf,.csv" hidden>
-            </div>
-            <div class="upload-history" id="upload-history"></div>
-          </div>
-        </section>
       </div>
 
       <!-- FOOTER (always visible) -->

@@ -1,0 +1,498 @@
+{
+  "New York, NY, United States": {
+    "stateTaxRate": 0.0685,
+    "propertyTaxRate": 0.0088,
+    "avgAcaPremiumMonthly": 690,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "NY"
+  },
+  "Los Angeles, CA, United States": {
+    "stateTaxRate": 0.1330,
+    "propertyTaxRate": 0.0072,
+    "avgAcaPremiumMonthly": 570,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "CA"
+  },
+  "Chicago, IL, United States": {
+    "stateTaxRate": 0.0495,
+    "propertyTaxRate": 0.0197,
+    "avgAcaPremiumMonthly": 520,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "IL"
+  },
+  "Houston, TX, United States": {
+    "stateTaxRate": 0,
+    "propertyTaxRate": 0.0180,
+    "avgAcaPremiumMonthly": 510,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "TX"
+  },
+  "Phoenix, AZ, United States": {
+    "stateTaxRate": 0.0250,
+    "propertyTaxRate": 0.0060,
+    "avgAcaPremiumMonthly": 440,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "AZ"
+  },
+  "Philadelphia, PA, United States": {
+    "stateTaxRate": 0.0307,
+    "propertyTaxRate": 0.0132,
+    "avgAcaPremiumMonthly": 530,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "PA"
+  },
+  "San Antonio, TX, United States": {
+    "stateTaxRate": 0,
+    "propertyTaxRate": 0.0198,
+    "avgAcaPremiumMonthly": 480,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "TX"
+  },
+  "San Diego, CA, United States": {
+    "stateTaxRate": 0.1330,
+    "propertyTaxRate": 0.0073,
+    "avgAcaPremiumMonthly": 520,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "CA"
+  },
+  "Dallas, TX, United States": {
+    "stateTaxRate": 0,
+    "propertyTaxRate": 0.0175,
+    "avgAcaPremiumMonthly": 500,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "TX"
+  },
+  "San Jose, CA, United States": {
+    "stateTaxRate": 0.1330,
+    "propertyTaxRate": 0.0068,
+    "avgAcaPremiumMonthly": 560,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "CA"
+  },
+  "Austin, TX, United States": {
+    "stateTaxRate": 0,
+    "propertyTaxRate": 0.0175,
+    "avgAcaPremiumMonthly": 490,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "TX"
+  },
+  "Jacksonville, FL, United States": {
+    "stateTaxRate": 0,
+    "propertyTaxRate": 0.0089,
+    "avgAcaPremiumMonthly": 530,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "FL"
+  },
+  "San Francisco, CA, United States": {
+    "stateTaxRate": 0.1330,
+    "propertyTaxRate": 0.0116,
+    "avgAcaPremiumMonthly": 620,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "CA"
+  },
+  "Seattle, WA, United States": {
+    "stateTaxRate": 0,
+    "propertyTaxRate": 0.0093,
+    "avgAcaPremiumMonthly": 490,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "WA"
+  },
+  "Denver, CO, United States": {
+    "stateTaxRate": 0.0440,
+    "propertyTaxRate": 0.0055,
+    "avgAcaPremiumMonthly": 430,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "CO"
+  },
+  "Nashville, TN, United States": {
+    "stateTaxRate": 0,
+    "propertyTaxRate": 0.0066,
+    "avgAcaPremiumMonthly": 470,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "TN"
+  },
+  "Oklahoma City, OK, United States": {
+    "stateTaxRate": 0.0475,
+    "propertyTaxRate": 0.0090,
+    "avgAcaPremiumMonthly": 490,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "OK"
+  },
+  "Portland, OR, United States": {
+    "stateTaxRate": 0.0990,
+    "propertyTaxRate": 0.0097,
+    "avgAcaPremiumMonthly": 450,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "OR"
+  },
+  "Las Vegas, NV, United States": {
+    "stateTaxRate": 0,
+    "propertyTaxRate": 0.0053,
+    "avgAcaPremiumMonthly": 470,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "NV"
+  },
+  "Louisville, KY, United States": {
+    "stateTaxRate": 0.0400,
+    "propertyTaxRate": 0.0083,
+    "avgAcaPremiumMonthly": 460,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "KY"
+  },
+  "Baltimore, MD, United States": {
+    "stateTaxRate": 0.0575,
+    "propertyTaxRate": 0.0104,
+    "avgAcaPremiumMonthly": 490,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "MD"
+  },
+  "Milwaukee, WI, United States": {
+    "stateTaxRate": 0.0765,
+    "propertyTaxRate": 0.0169,
+    "avgAcaPremiumMonthly": 480,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "WI"
+  },
+  "Albuquerque, NM, United States": {
+    "stateTaxRate": 0.0590,
+    "propertyTaxRate": 0.0080,
+    "avgAcaPremiumMonthly": 390,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "NM"
+  },
+  "Tucson, AZ, United States": {
+    "stateTaxRate": 0.0250,
+    "propertyTaxRate": 0.0069,
+    "avgAcaPremiumMonthly": 420,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "AZ"
+  },
+  "Sacramento, CA, United States": {
+    "stateTaxRate": 0.1330,
+    "propertyTaxRate": 0.0074,
+    "avgAcaPremiumMonthly": 510,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "CA"
+  },
+  "Kansas City, MO, United States": {
+    "stateTaxRate": 0.0495,
+    "propertyTaxRate": 0.0110,
+    "avgAcaPremiumMonthly": 470,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "MO"
+  },
+  "Atlanta, GA, United States": {
+    "stateTaxRate": 0.0549,
+    "propertyTaxRate": 0.0091,
+    "avgAcaPremiumMonthly": 500,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "GA"
+  },
+  "Omaha, NE, United States": {
+    "stateTaxRate": 0.0664,
+    "propertyTaxRate": 0.0163,
+    "avgAcaPremiumMonthly": 480,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "NE"
+  },
+  "Colorado Springs, CO, United States": {
+    "stateTaxRate": 0.0440,
+    "propertyTaxRate": 0.0052,
+    "avgAcaPremiumMonthly": 420,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "CO"
+  },
+  "Raleigh, NC, United States": {
+    "stateTaxRate": 0.0475,
+    "propertyTaxRate": 0.0080,
+    "avgAcaPremiumMonthly": 530,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "NC"
+  },
+  "Miami, FL, United States": {
+    "stateTaxRate": 0,
+    "propertyTaxRate": 0.0089,
+    "avgAcaPremiumMonthly": 580,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "FL"
+  },
+  "Minneapolis, MN, United States": {
+    "stateTaxRate": 0.0985,
+    "propertyTaxRate": 0.0107,
+    "avgAcaPremiumMonthly": 430,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "MN"
+  },
+  "Tampa, FL, United States": {
+    "stateTaxRate": 0,
+    "propertyTaxRate": 0.0086,
+    "avgAcaPremiumMonthly": 540,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "FL"
+  },
+  "Arlington, VA, United States": {
+    "stateTaxRate": 0.0575,
+    "propertyTaxRate": 0.0098,
+    "avgAcaPremiumMonthly": 530,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "VA"
+  },
+  "New Orleans, LA, United States": {
+    "stateTaxRate": 0.0425,
+    "propertyTaxRate": 0.0055,
+    "avgAcaPremiumMonthly": 520,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "LA"
+  },
+  "Cleveland, OH, United States": {
+    "stateTaxRate": 0.0399,
+    "propertyTaxRate": 0.0159,
+    "avgAcaPremiumMonthly": 440,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "OH"
+  },
+  "Honolulu, HI, United States": {
+    "stateTaxRate": 0.1100,
+    "propertyTaxRate": 0.0028,
+    "avgAcaPremiumMonthly": 600,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "HI"
+  },
+  "Pittsburgh, PA, United States": {
+    "stateTaxRate": 0.0307,
+    "propertyTaxRate": 0.0130,
+    "avgAcaPremiumMonthly": 470,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "PA"
+  },
+  "Cincinnati, OH, United States": {
+    "stateTaxRate": 0.0399,
+    "propertyTaxRate": 0.0148,
+    "avgAcaPremiumMonthly": 450,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "OH"
+  },
+  "Orlando, FL, United States": {
+    "stateTaxRate": 0,
+    "propertyTaxRate": 0.0085,
+    "avgAcaPremiumMonthly": 540,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "FL"
+  },
+  "Boise, ID, United States": {
+    "stateTaxRate": 0.0580,
+    "propertyTaxRate": 0.0063,
+    "avgAcaPremiumMonthly": 440,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "ID"
+  },
+  "Richmond, VA, United States": {
+    "stateTaxRate": 0.0575,
+    "propertyTaxRate": 0.0120,
+    "avgAcaPremiumMonthly": 490,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "VA"
+  },
+  "Spokane, WA, United States": {
+    "stateTaxRate": 0,
+    "propertyTaxRate": 0.0090,
+    "avgAcaPremiumMonthly": 460,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "WA"
+  },
+  "Charlotte, NC, United States": {
+    "stateTaxRate": 0.0475,
+    "propertyTaxRate": 0.0083,
+    "avgAcaPremiumMonthly": 520,
+    "country": "United States",
+    "isoCode": "US",
+    "stateAbbr": "NC"
+  },
+  "Lisbon, Portugal": {
+    "stateTaxRate": 0.4800,
+    "propertyTaxRate": 0.0045,
+    "avgAcaPremiumMonthly": 0,
+    "country": "Portugal",
+    "isoCode": "PT",
+    "stateAbbr": null
+  },
+  "Porto, Portugal": {
+    "stateTaxRate": 0.4800,
+    "propertyTaxRate": 0.0040,
+    "avgAcaPremiumMonthly": 0,
+    "country": "Portugal",
+    "isoCode": "PT",
+    "stateAbbr": null
+  },
+  "Chiang Mai, Thailand": {
+    "stateTaxRate": 0.3500,
+    "propertyTaxRate": 0.0020,
+    "avgAcaPremiumMonthly": 0,
+    "country": "Thailand",
+    "isoCode": "TH",
+    "stateAbbr": null
+  },
+  "Bangkok, Thailand": {
+    "stateTaxRate": 0.3500,
+    "propertyTaxRate": 0.0020,
+    "avgAcaPremiumMonthly": 0,
+    "country": "Thailand",
+    "isoCode": "TH",
+    "stateAbbr": null
+  },
+  "Mexico City, Mexico": {
+    "stateTaxRate": 0.3500,
+    "propertyTaxRate": 0.0010,
+    "avgAcaPremiumMonthly": 0,
+    "country": "Mexico",
+    "isoCode": "MX",
+    "stateAbbr": null
+  },
+  "Medellin, Colombia": {
+    "stateTaxRate": 0.3900,
+    "propertyTaxRate": 0.0060,
+    "avgAcaPremiumMonthly": 0,
+    "country": "Colombia",
+    "isoCode": "CO",
+    "stateAbbr": null
+  },
+  "Kuala Lumpur, Malaysia": {
+    "stateTaxRate": 0.3000,
+    "propertyTaxRate": 0.0020,
+    "avgAcaPremiumMonthly": 0,
+    "country": "Malaysia",
+    "isoCode": "MY",
+    "stateAbbr": null
+  },
+  "Ho Chi Minh City, Vietnam": {
+    "stateTaxRate": 0.3500,
+    "propertyTaxRate": 0.0010,
+    "avgAcaPremiumMonthly": 0,
+    "country": "Vietnam",
+    "isoCode": "VN",
+    "stateAbbr": null
+  },
+  "Budapest, Hungary": {
+    "stateTaxRate": 0.1500,
+    "propertyTaxRate": 0.0040,
+    "avgAcaPremiumMonthly": 0,
+    "country": "Hungary",
+    "isoCode": "HU",
+    "stateAbbr": null
+  },
+  "Prague, Czech Republic": {
+    "stateTaxRate": 0.2300,
+    "propertyTaxRate": 0.0015,
+    "avgAcaPremiumMonthly": 0,
+    "country": "Czech Republic",
+    "isoCode": "CZ",
+    "stateAbbr": null
+  },
+  "Tbilisi, Georgia": {
+    "stateTaxRate": 0.2000,
+    "propertyTaxRate": 0.0100,
+    "avgAcaPremiumMonthly": 0,
+    "country": "Georgia",
+    "isoCode": "GE",
+    "stateAbbr": null
+  },
+  "Panama City, Panama": {
+    "stateTaxRate": 0.2500,
+    "propertyTaxRate": 0.0070,
+    "avgAcaPremiumMonthly": 0,
+    "country": "Panama",
+    "isoCode": "PA",
+    "stateAbbr": null
+  },
+  "San Jose, Costa Rica": {
+    "stateTaxRate": 0.2500,
+    "propertyTaxRate": 0.0025,
+    "avgAcaPremiumMonthly": 0,
+    "country": "Costa Rica",
+    "isoCode": "CR",
+    "stateAbbr": null
+  },
+  "Buenos Aires, Argentina": {
+    "stateTaxRate": 0.3500,
+    "propertyTaxRate": 0.0050,
+    "avgAcaPremiumMonthly": 0,
+    "country": "Argentina",
+    "isoCode": "AR",
+    "stateAbbr": null
+  },
+  "Santiago, Chile": {
+    "stateTaxRate": 0.4000,
+    "propertyTaxRate": 0.0120,
+    "avgAcaPremiumMonthly": 0,
+    "country": "Chile",
+    "isoCode": "CL",
+    "stateAbbr": null
+  },
+  "Taipei, Taiwan": {
+    "stateTaxRate": 0.4000,
+    "propertyTaxRate": 0.0020,
+    "avgAcaPremiumMonthly": 0,
+    "country": "Taiwan",
+    "isoCode": "TW",
+    "stateAbbr": null
+  },
+  "Dubai, United Arab Emirates": {
+    "stateTaxRate": 0,
+    "propertyTaxRate": 0.0020,
+    "avgAcaPremiumMonthly": 0,
+    "country": "United Arab Emirates",
+    "isoCode": "AE",
+    "stateAbbr": null
+  },
+  "Singapore, Singapore": {
+    "stateTaxRate": 0.2200,
+    "propertyTaxRate": 0.0040,
+    "avgAcaPremiumMonthly": 0,
+    "country": "Singapore",
+    "isoCode": "SG",
+    "stateAbbr": null
+  }
+}

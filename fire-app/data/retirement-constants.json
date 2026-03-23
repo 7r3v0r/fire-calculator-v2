@@ -1,0 +1,84 @@
+{
+  "defaults": {
+    "currentAge": 30,
+    "lifeExpectancy": 90,
+    "annualIncome": 75000,
+    "monthlySavings": 2000,
+    "salaryGrowthRate": 0.03,
+    "annualExpenses": 40000,
+    "annualReturn": 0.07,
+    "inflation": 0.03,
+    "safeWithdrawalRate": 0.04,
+    "retirementTaxRate": 0.15,
+    "partTimeIncome": 15000,
+    "monthlyHousingCost": 1500,
+    "mortgagePayoffAge": 55,
+    "dependentCount": 0,
+    "dependentMonthlyCost": 500,
+    "dependentDropoffAge": 22
+  },
+  "spendingPhases": [
+    {
+      "label": "Go-Go",
+      "description": "Active early retirement — travel, hobbies, projects",
+      "defaultStartAge": "retirement",
+      "defaultEndAge": 72,
+      "multiplier": 1.0
+    },
+    {
+      "label": "Slow-Go",
+      "description": "Gradual decrease in activity and spending",
+      "defaultStartAge": 72,
+      "defaultEndAge": 82,
+      "multiplier": 0.8
+    },
+    {
+      "label": "No-Go",
+      "description": "Reduced mobility, lower discretionary spending",
+      "defaultStartAge": 82,
+      "defaultEndAge": "lifeExpectancy",
+      "multiplier": 0.6
+    }
+  ],
+  "socialSecurity": {
+    "earlyAge": 62,
+    "fullRetirementAge": 67,
+    "delayedAge": 70,
+    "earlyReduction": 0.70,
+    "delayedBonus": 1.24
+  },
+  "medicare": {
+    "eligibilityAge": 65,
+    "partBPremium2024": 174.70
+  },
+  "aca": {
+    "fplSingle2024": 15060,
+    "fplPerAdditional": 5380,
+    "subsidyCliffMultiplier": 4.0,
+    "maxSubsidyIncomeSingle": 60240
+  },
+  "contributionLimits2024": {
+    "traditional401k": 23000,
+    "catchUp401k": 7500,
+    "catchUpAge": 50,
+    "rothIRA": 7000,
+    "rothIRACatchUp": 1000,
+    "hsa": 4150,
+    "hsaFamily": 8300,
+    "hsaCatchUp": 1000
+  },
+  "standardDeduction2024": {
+    "single": 14600,
+    "marriedFilingJointly": 29200,
+    "headOfHousehold": 21900
+  },
+  "federalTaxBrackets2024": [
+    { "min": 0, "max": 11600, "rate": 0.10 },
+    { "min": 11600, "max": 47150, "rate": 0.12 },
+    { "min": 47150, "max": 100525, "rate": 0.22 },
+    { "min": 100525, "max": 191950, "rate": 0.24 },
+    { "min": 191950, "max": 243725, "rate": 0.32 },
+    { "min": 243725, "max": 609350, "rate": 0.35 },
+    { "min": 609350, "max": null, "rate": 0.37 }
+  ]
+}
