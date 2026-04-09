@@ -1,43 +1,198 @@
 /**
- * FireApp - Main controller. Wires inputs → engine → charts → gamification → sound.
+ * FireApp - Main controller. Wires inputs -> engine -> charts -> gamification -> sound.
+ * Includes FireModuleLoader for dynamic page loading.
  * Called on DOMContentLoaded.
  */
 (function() {
+
+  // ========== MODULE LOADER ==========
+
+  var MODULE_CONFIG = {
+    income: {
+      html: 'modules/income-expenses.html',
+      css: 'styles/modules/income-expenses.css',
+      js: ['modules/income-expenses.js'],
+      init: function() { if (window.FireIncomeExpenses) window.FireIncomeExpenses.init(); }
+    },
+    expenses: {
+      html: 'modules/expenses-report.html',
+      css: ['styles/modules/expenses-report.css', 'styles/modules/ynab-import.css'],
+      js: ['scripts/ynab-import.js', 'scripts/expenses-report.js'],
+      init: function() {
+        if (window.FireYnabImport) window.FireYnabImport.init();
+        if (window.FireExpensesReport) window.FireExpensesReport.init();
+      }
+    },
+    assets: {
+      html: 'modules/portfolio.html',
+      css: 'styles/modules/portfolio.css',
+      js: ['scripts/portfolio.js'],
+      init: function() { if (window.FirePortfolio) window.FirePortfolio.init(); }
+    },
+    liabilities: {
+      html: 'modules/debt.html',
+      css: 'styles/modules/debt.css',
+      js: ['scripts/debt.js'],
+      init: function() { if (window.FireDebt) window.FireDebt.init(); }
+    },
+    retirement: {
+      html: 'modules/retirement-builder.html',
+      css: 'styles/modules/retirement-builder.css',
+      js: [
+        'scripts/retirement-store.js',
+        'scripts/retirement-engine.js',
+        'scripts/retirement-scenarios.js',
+        'scripts/retirement-location.js',
+        'scripts/retirement-geo-compare.js',
+        'scripts/retirement-wizard.js',
+        'scripts/retirement-charts.js',
+        'scripts/retirement-ui-advanced.js',
+        'scripts/retirement-scenario-ui.js',
+        'scripts/retirement-init.js'
+      ],
+      init: function() { if (window.FireRetirementInit) window.FireRetirementInit.init(); }
+    },
+    'roth-ladder': {
+      html: 'modules/roth-ladder.html',
+      css: 'styles/modules/roth-ladder.css',
+      js: ['scripts/roth-ladder.js'],
+      init: function() { if (window.FireRothLadder) window.FireRothLadder.init(); }
+    },
+    'my-dtfo': {
+      html: 'modules/my-dtfo.html',
+      css: 'styles/modules/my-dtfo.css',
+      js: ['scripts/my-dtfo.js'],
+      init: function() { if (window.FireMyDTFO) window.FireMyDTFO.init(); }
+    },
+    'my-assets': {
+      html: 'modules/my-assets.html',
+      css: 'styles/modules/my-assets.css',
+      js: ['scripts/my-assets.js'],
+      init: function() { if (window.FireMyAssets) window.FireMyAssets.init(); }
+    }
+  };
+
+  var loadedModules = {};
+  var loadingModules = {};
+
+  function loadScript(src) {
+    return new Promise(function(resolve, reject) {
+      // Check if already loaded
+      var existing = document.querySelector('script[src="' + src + '"]');
+      if (existing) { resolve(); return; }
+      var script = document.createElement('script');
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = function() { reject(new Error('Failed to load script: ' + src)); };
+      document.body.appendChild(script);
+    });
+  }
+
+  function loadCSS(href) {
+    var existing = document.querySelector('link[href="' + href + '"]');
+    if (existing) return;
+    var link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    document.head.appendChild(link);
+  }
+
+  function loadModule(pageName) {
+    if (loadedModules[pageName]) return Promise.resolve();
+    if (loadingModules[pageName]) return loadingModules[pageName];
+
+    var config = MODULE_CONFIG[pageName];
+    if (!config) return Promise.resolve();
+
+    var container = document.getElementById('page-' + pageName);
+    if (!container) return Promise.resolve();
+
+    // Show loading state
+    container.innerHTML = '<div class="module-loading"><div class="module-spinner"></div><p>Loading...</p></div>';
+
+    var promise = fetch(config.html)
+      .then(function(res) {
+        if (!res.ok) throw new Error('Failed to fetch ' + config.html);
+        return res.text();
+      })
+      .then(function(html) {
+        // Inject HTML
+        container.innerHTML = html;
+
+        // Load CSS (supports string or array)
+        var cssFiles = Array.isArray(config.css) ? config.css : [config.css];
+        cssFiles.forEach(function(href) { loadCSS(href); });
+
+        // Load JS files sequentially (order matters)
+        var chain = Promise.resolve();
+        config.js.forEach(function(src) {
+          chain = chain.then(function() { return loadScript(src); });
+        });
+        return chain;
+      })
+      .then(function() {
+        // Initialize the module
+        config.init();
+        loadedModules[pageName] = true;
+        delete loadingModules[pageName];
+      })
+      .catch(function(err) {
+        console.error('Error loading module ' + pageName + ':', err);
+        container.innerHTML = '<div class="module-error"><p>Failed to load module. Please refresh.</p></div>';
+        delete loadingModules[pageName];
+      });
+
+    loadingModules[pageName] = promise;
+    return promise;
+  }
+
+  window.FireModuleLoader = { load: loadModule, MODULE_CONFIG: MODULE_CONFIG };
+
+  // ========== APP INIT ==========
+
+  function safeInit(name, fn) {
+    try { fn(); }
+    catch (e) { console.warn('Init failed for ' + name + ':', e.message); }
+  }
+
   function init() {
-    // Phase 3: Theme & Audio
-    window.FireTheme.init();
-    window.FireSound.init();
+    // Theme & Audio
+    safeInit('FireTheme', function() { window.FireTheme.init(); });
+    safeInit('FireSound', function() { window.FireSound.init(); });
 
-    // Phase 4: Inputs & Charts
-    window.FireInputs.init();
-    window.FireCharts.init();
+    // Inputs & Charts (sandbox)
+    safeInit('FireInputs', function() { window.FireInputs.init(); });
+    safeInit('FireCharts', function() { window.FireCharts.init(); });
 
-    // Phase 5: Features
-    window.FireQuiz.init();
-    window.FireGamification.init();
-    window.FireScore.init();
-    window.FireStory.init();
+    // Features
+    safeInit('FireQuiz', function() { window.FireQuiz.init(); });
+    safeInit('FireGamification', function() { window.FireGamification.init(); });
+    safeInit('FireScore', function() { window.FireScore.init(); });
+    safeInit('FireStory', function() { window.FireStory.init(); });
 
-    // Phase 6: Playground & Parser
-    window.FirePlayground.init();
-    window.FireParser.init();
+    // Playground & Parser
+    safeInit('FirePlayground', function() { window.FirePlayground.init(); });
+    safeInit('FireParser', function() { window.FireParser.init(); });
 
-    // Phase 6b: Location comparison
-    window.FireLocation.init();
+    // Location comparison
+    safeInit('FireLocation', function() { window.FireLocation.init(); });
 
-    // Wire page navigation
+    // YNAB sync indicator
+    safeInit('YnabSync', function() { initYnabSyncCard(); });
+
+    // Wire UI
     initPageNav();
 
-    // Wire chart tabs
+    // Deep-link: if URL hash matches a page, activate it
+    if (window.location.hash) {
+      var hashPage = window.location.hash.replace('#', '');
+      var hashBtn = document.querySelector('.nav-btn[data-page="' + hashPage + '"]');
+      if (hashBtn) hashBtn.click();
+    }
+
     initTabs();
-
-    // Wire variant cards
     initVariantCards();
-
-    // Wire footer actions
     initFooterActions();
-
-    // Wire quest filters
     initQuestFilters();
 
     // Connect inputs to everything
@@ -52,6 +207,28 @@
     // Check for first-time visitor quiz prompt
     if (!window.FireQuiz.getResult()) {
       setTimeout(function() { window.FireQuiz.show(); }, 1500);
+    }
+
+    // Onboarding banner -- show once to new users
+    var ONBOARDING_KEY = 'fire-onboarding-dismissed';
+    if (!localStorage.getItem(ONBOARDING_KEY)) {
+      var banner = document.getElementById('onboarding-banner');
+      if (banner) {
+        banner.hidden = false;
+        document.getElementById('onboarding-close').addEventListener('click', function() {
+          banner.hidden = true;
+          localStorage.setItem(ONBOARDING_KEY, '1');
+        });
+        banner.querySelectorAll('.onboarding-link').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            var target = btn.getAttribute('data-page');
+            var navBtn = document.querySelector('.nav-btn[data-page="' + target + '"]');
+            if (navBtn) navBtn.click();
+            banner.hidden = true;
+            localStorage.setItem(ONBOARDING_KEY, '1');
+          });
+        });
+      }
     }
   }
 
@@ -200,6 +377,10 @@
         document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
         var page = document.getElementById('page-' + target);
         if (page) page.classList.add('active');
+        // Load module if needed
+        if (MODULE_CONFIG[target]) {
+          loadModule(target);
+        }
         // Re-render charts when switching to sandbox (they need visible container)
         if (target === 'sandbox') {
           var inputs = window.FireInputs.getAll();
@@ -314,6 +495,88 @@
     if (yrs === 0) return mos + 'mo';
     if (mos === 0) return yrs + 'y';
     return yrs + 'y ' + mos + 'm';
+  }
+
+  // ── YNAB Sync Card ──────────────────────────────────────────────────────
+  function initYnabSyncCard() {
+    var raw = localStorage.getItem('ynab-import-transactions');
+    if (!raw) return;
+    var txns;
+    try { txns = JSON.parse(raw); } catch(e) { return; }
+    if (!Array.isArray(txns) || !txns.length) return;
+
+    var card = document.getElementById('ynab-sync-card');
+    if (!card) return;
+    card.style.display = 'flex';
+
+    // Show most recent transaction date
+    var dateEl = document.getElementById('ynab-sync-date');
+    if (dateEl) {
+      var dates = txns.map(function(t) { return t.date || ''; }).filter(Boolean).sort();
+      if (dates.length) {
+        var parts = dates[dates.length - 1].split('/');
+        if (parts.length === 3) {
+          var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+          dateEl.textContent = (MONTHS[parseInt(parts[0], 10) - 1] || parts[0]) + ' ' + parts[1];
+        } else {
+          dateEl.textContent = dates[dates.length - 1];
+        }
+      }
+    }
+
+    // Wire Sync now button
+    var btn = document.getElementById('ynab-sync-now-btn');
+    if (btn) btn.addEventListener('click', function() { syncYnabToSandbox(txns); });
+  }
+
+  function syncYnabToSandbox(txns) {
+    // Calculate months spanned
+    var timestamps = txns.map(function(t) {
+      var p = (t.date || '').split('/');
+      if (p.length !== 3) return NaN;
+      return new Date(p[2], p[0] - 1, p[1]).getTime();
+    }).filter(function(ts) { return !isNaN(ts); });
+
+    var months = 1;
+    if (timestamps.length > 1) {
+      var span = (Math.max.apply(null, timestamps) - Math.min.apply(null, timestamps)) / (30.44 * 24 * 3600 * 1000);
+      months = Math.max(1, span);
+    }
+
+    // Load category map to exclude Income-tagged rows
+    var catMap = {};
+    try { catMap = JSON.parse(localStorage.getItem('ynab-expense-categories') || '{}'); } catch(e) {}
+
+    // Sum all outgoing transaction amounts as monthly average (skip Income)
+    var totalMonthly = 0;
+    txns.forEach(function(t) {
+      var tCat = catMap[t.expenseType] || 'Expense';
+      if (t.amountNum > 0 && tCat !== 'Income' && tCat !== 'Asset Purchase' && tCat !== 'Debt Payment') {
+        totalMonthly += t.amountNum / months;
+      }
+    });
+
+    var essential = Math.round(totalMonthly);
+
+    // Update DOM -- inputs.js event listeners will save + trigger recalculation
+    var essEl = document.getElementById('input-spending-essential');
+    if (essEl) {
+      essEl.value = essential;
+      essEl.dispatchEvent(new Event('input'));
+    }
+
+    // Visual feedback
+    var btn = document.getElementById('ynab-sync-now-btn');
+    if (btn) {
+      btn.textContent = 'Synced!';
+      btn.style.color = '#22c55e';
+      btn.style.borderColor = '#22c55e';
+      setTimeout(function() {
+        btn.textContent = 'Sync now';
+        btn.style.color = '#f59e0b';
+        btn.style.borderColor = '#f59e0b';
+      }, 2500);
+    }
   }
 
   // Boot

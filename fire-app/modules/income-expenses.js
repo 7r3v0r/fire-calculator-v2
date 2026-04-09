@@ -1524,6 +1524,17 @@
       if (viewAnnual) viewAnnual.textContent = 'Annual';
     }
 
+    // Bridge: write annual household net pay to fire-app-data so DTFO and other modules read it
+    try {
+      var hh2 = getHouseholdTotals();
+      var annualNet = Math.round(hh2.netAnnual);
+      if (annualNet > 0) {
+        var appData = JSON.parse(localStorage.getItem('fire-app-data') || '{}');
+        appData.incomeGross = annualNet;
+        localStorage.setItem('fire-app-data', JSON.stringify(appData));
+      }
+    } catch(e) {}
+
     saveState();
   }
 
@@ -1711,6 +1722,7 @@
     render();
 
     console.log('Income & Expenses module initialized (shared-label grid layout).');
+    initYnabImport();
   }
 
   // Auto-init
@@ -1718,6 +1730,124 @@
     document.addEventListener('DOMContentLoaded', init);
   } else {
     init();
+  }
+
+  /* ------------------------------------------------------------------
+     YNAB IMPORT INTEGRATION
+  ------------------------------------------------------------------ */
+
+  function initYnabImport() {
+    var YNAB_KEY = 'ynab-import-transactions';
+    var btn = document.getElementById('ie-ynab-import-btn');
+    if (!btn) return;
+
+    var transactions = null;
+    try { transactions = JSON.parse(localStorage.getItem(YNAB_KEY)); } catch (e) {}
+    if (!transactions || transactions.length === 0) return;
+
+    btn.hidden = false;
+
+    btn.addEventListener('click', function() { showYnabModal(transactions); });
+
+    document.getElementById('ie-ynab-cancel-btn').addEventListener('click', function() {
+      document.getElementById('ie-ynab-modal').hidden = true;
+    });
+    document.getElementById('ie-ynab-modal-cancel').addEventListener('click', function() {
+      document.getElementById('ie-ynab-modal').hidden = true;
+    });
+    document.getElementById('ie-ynab-apply-btn').addEventListener('click', function() {
+      var ok = applyYnabSelections();
+      if (ok) document.getElementById('ie-ynab-modal').hidden = true;
+    });
+
+    // Click outside modal to close
+    document.getElementById('ie-ynab-modal').addEventListener('click', function(e) {
+      if (e.target === this) this.hidden = true;
+    });
+  }
+
+  function parseYnabDate(str) {
+    var p = (str || '').split('/');
+    if (p.length === 3) return new Date(p[2], p[0] - 1, p[1]).getTime();
+    var ts = new Date(str).getTime();
+    return isNaN(ts) ? null : ts;
+  }
+
+  function showYnabModal(transactions) {
+    var timestamps = transactions.map(function(t) { return parseYnabDate(t.date); }).filter(Boolean);
+    var minDate = timestamps.length ? new Date(Math.min.apply(null, timestamps)) : new Date();
+    var maxDate = timestamps.length ? new Date(Math.max.apply(null, timestamps)) : new Date();
+    var months = Math.max(1, Math.round((maxDate - minDate) / (1000 * 60 * 60 * 24 * 30.44)));
+
+    document.getElementById('ie-ynab-modal-range').textContent =
+      'Data range: ' + minDate.toLocaleDateString() + ' \u2013 ' + maxDate.toLocaleDateString() +
+      ' (' + months + ' month' + (months !== 1 ? 's' : '') + ' of data)';
+
+    // Load category map to exclude Income-tagged rows
+    var catMap = {};
+    try { catMap = JSON.parse(localStorage.getItem('ynab-expense-categories') || '{}'); } catch(e) {}
+
+    var groups = {};
+    transactions.forEach(function(t) {
+      if ((t.amountNum || 0) <= 0) return;
+      var ieCat = catMap[t.expenseType] || 'Expense';
+      if (ieCat === 'Income' || ieCat === 'Asset Purchase' || ieCat === 'Debt Payment') return;
+      var g = t.expenseGroup || t.expenseType || 'Uncategorized';
+      groups[g] = (groups[g] || 0) + t.amountNum;
+    });
+
+    var listEl = document.getElementById('ie-ynab-group-list');
+    listEl.innerHTML = '';
+
+    if (Object.keys(groups).length === 0) {
+      listEl.innerHTML = '<p style="color:#92400e;font-size:0.83rem;padding:10px 0;">No expense transactions found. All rows may be tagged as Income or have $0 amounts. Check your Categorize Expense Types in YNAB Import.</p>';
+    }
+
+    Object.keys(groups).sort().forEach(function(g) {
+      var monthly = (groups[g] / months).toFixed(2);
+      var row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:0.85rem;';
+      row.innerHTML =
+        '<span style="flex:1;font-weight:600;color:var(--text-primary);">' + g + '</span>' +
+        '<span style="min-width:90px;text-align:right;color:var(--text-secondary);">$' + monthly + '/mo</span>' +
+        '<select data-group="' + g + '" data-monthly="' + monthly + '" ' +
+          'style="padding:4px 8px;border:1px solid var(--border);border-radius:6px;font-size:0.8rem;background:var(--bg-secondary);color:var(--text-primary);font-family:inherit;">' +
+          '<option value="skip">Skip</option>' +
+          '<option value="essential">Essential</option>' +
+          '<option value="discretionary">Discretionary</option>' +
+        '</select>';
+      listEl.appendChild(row);
+    });
+
+    document.getElementById('ie-ynab-modal').hidden = false;
+  }
+
+  function applyYnabSelections() {
+    var essential = 0, discretionary = 0;
+    document.querySelectorAll('#ie-ynab-group-list select').forEach(function(sel) {
+      var monthly = parseFloat(sel.getAttribute('data-monthly')) || 0;
+      if (sel.value === 'essential') essential += monthly;
+      else if (sel.value === 'discretionary') discretionary += monthly;
+    });
+
+    if (essential === 0 && discretionary === 0) {
+      showToast('Nothing selected \u2014 set at least one group to Essential or Discretionary.', 'warn');
+      return false;
+    }
+
+    try {
+      var appData = JSON.parse(localStorage.getItem('fire-app-data')) || {};
+      if (essential > 0) appData.monthlyEssentialExpenses = Math.round(essential);
+      if (discretionary > 0) appData.monthlyDiscretionaryExpenses = Math.round(discretionary);
+      localStorage.setItem('fire-app-data', JSON.stringify(appData));
+    } catch (e) {}
+
+    var msg = 'Applied to FIRE Sandbox \u2014 ';
+    if (essential > 0) msg += 'Essential $' + Math.round(essential) + '/mo';
+    if (discretionary > 0) msg += (essential > 0 ? ', ' : '') + 'Discretionary $' + Math.round(discretionary) + '/mo';
+    msg += '. Open the FIRE Sandbox to see updated projections.';
+    showToast(msg, 'success');
+    return true;
   }
 
   /* ------------------------------------------------------------------
@@ -1731,7 +1861,10 @@
     getHouseholdTotals: getHouseholdTotals,
     render: render,
     fmt: fmt,
-    showToast: showToast
+    showToast: showToast,
+    initYnabImport: initYnabImport,
+    showYnabModal: showYnabModal,
+    applyYnabSelections: applyYnabSelections
   };
 
 })();

@@ -1,40 +1,3 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Income & Expenses — FIRE Calculator</title>
-
-  <!-- Google Fonts (Inter) -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-
-  <!-- Module Styles -->
-  <link rel="stylesheet" href="income-expenses.css">
-
-  <!-- Favicon -->
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75'>🔥</text></svg>">
-</head>
-<body class="ie-standalone">
-
-  <!-- ==================== STANDALONE HEADER ==================== -->
-  <header class="ie-header">
-    <div class="ie-header-left">
-      <div class="ie-logo">
-        <span>🔥</span>
-        <span class="ie-logo-text">FIRE</span>
-      </div>
-    </div>
-    <div class="ie-header-right">
-      <div class="ie-mode-toggle" style="font-size:0.8rem;">
-        <button class="active" data-mode="paycheck" id="ie-entry-paycheck">Per Paycheck</button>
-        <button data-mode="annual" id="ie-entry-annual">Annual</button>
-      </div>
-      <button class="ie-btn-icon" id="ie-theme-toggle" title="Toggle dark mode">
-        <span>🌙</span>
-      </button>
-    </div>
-  </header>
-
   <!-- ==================== MAIN CONTENT ==================== -->
   <div class="ie-container" id="ie-container">
 
@@ -42,6 +5,7 @@
     <div class="ie-page-header">
       <h1>Income & Expenses</h1>
       <p class="ie-page-subtitle">Build your paycheck from the ground up.</p>
+      <button class="ie-ynab-import-btn" id="ie-ynab-import-btn" hidden>&#x1F4E5; Import from YNAB</button>
     </div>
 
     <!-- ==================== HOUSEHOLD TYPE SELECTOR ==================== -->
@@ -156,11 +120,28 @@
 
   </div>
 
+  <!-- YNAB Import Modal -->
+  <div class="ie-ynab-modal-overlay" id="ie-ynab-modal" hidden>
+    <div class="ie-ynab-modal">
+      <div class="ie-ynab-modal-header">
+        <h3>&#x1F4E5; Apply YNAB Spending</h3>
+        <button class="ie-ynab-modal-close" id="ie-ynab-modal-cancel">&#x2715;</button>
+      </div>
+      <p class="ie-ynab-modal-range" id="ie-ynab-modal-range"></p>
+      <p class="ie-ynab-modal-hint">Assign each spending group to a category, then click Apply to update your FIRE Sandbox expense fields.</p>
+      <div id="ie-ynab-group-list"></div>
+      <div class="ie-ynab-modal-actions">
+        <button class="ie-btn-secondary" id="ie-ynab-cancel-btn">Cancel</button>
+        <button class="ie-btn-primary" id="ie-ynab-apply-btn">Apply Selected</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast container -->
   <div class="ie-toast-container" id="ie-toast-container"></div>
 
-  <!-- ==================== SCRIPTS ==================== -->
-  <script src="income-expenses.js"></script>
-
-</body>
-</html>
+  <!-- Entry mode toggle (moved from standalone header, now inline) -->
+  <div id="ie-entry-mode-toggle" style="display:none;">
+    <button class="active" data-mode="paycheck" id="ie-entry-paycheck">Per Paycheck</button>
+    <button data-mode="annual" id="ie-entry-annual">Annual</button>
+  </div>

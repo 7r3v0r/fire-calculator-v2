@@ -21,9 +21,9 @@
     reduceMotion = localStorage.getItem('fire-reduce-motion') === 'true' ||
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    createCanvases();
     applyTheme();
     applyReduceMotion();
-    createCanvases();
 
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(e) {
       if (!localStorage.getItem('fire-theme')) {
@@ -147,6 +147,7 @@
   }
 
   function startParticles() {
+    if (!emberCanvas || !starCanvas) return;
     if (animationId) return;
     animate();
   }

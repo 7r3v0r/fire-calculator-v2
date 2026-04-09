@@ -1,0 +1,175 @@
+<!-- ── Hero ── -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="hero-title">My DTFO</div>
+      <div class="hero-h1">&#128293; Days to F*ck Off</div>
+      <div class="hero-sub">Your countdown to financial independence</div>
+      <div class="hero-fire-num">
+        <div class="hero-fire-num-label">FIRE Number</div>
+        <div class="hero-fire-num-value" id="hero-fire-num">&mdash;</div>
+      </div>
+      <div id="hero-status"></div>
+    </div>
+    <div class="hero-right">
+      <span class="countdown-num" id="countdown-num">&mdash;</span>
+      <div class="countdown-label">days remaining</div>
+      <div class="countdown-sub" id="countdown-years"></div>
+      <div class="countdown-date" id="countdown-date"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── No data warning ── -->
+<div class="no-data-banner" id="no-data-banner" style="display:none;">
+  <strong>Some data is missing.</strong> For the best results, fill in your information in the
+  FIRE Sandbox (income, expenses, and assets) and the Retirement Builder.
+  Showing estimates with defaults where data is missing.
+</div>
+
+<!-- ── Stats Row ── -->
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="stat-label">Current Net Worth</div>
+    <div class="stat-value" id="stat-nw">$0</div>
+    <div class="stat-sub" id="stat-nw-pct">0% of FIRE number</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Monthly Savings</div>
+    <div class="stat-value" id="stat-savings">$0</div>
+    <div class="stat-sub" id="stat-savings-rate">0% savings rate</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Needed Monthly</div>
+    <div class="stat-value" id="stat-needed">$0</div>
+    <div class="stat-sub">to hit goal by target age</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Monthly Gap</div>
+    <div class="stat-value" id="stat-gap">&mdash;</div>
+    <div class="stat-sub" id="stat-gap-sub"></div>
+  </div>
+</div>
+
+<!-- ── Main layout: chart + savings ── -->
+<div class="dtfo-layout">
+
+  <!-- Projection Chart -->
+  <div>
+    <div class="dtfo-card">
+      <div class="dtfo-card-title">Portfolio Projection</div>
+      <div class="dtfo-card-subtitle">Projected growth toward your FIRE number</div>
+      <svg id="projection-chart"></svg>
+      <div class="chart-legend" id="chart-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#f59e0b;"></div> Portfolio growth</div>
+        <div class="legend-item"><div class="legend-dash"></div> FIRE number</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Savings Gap & Progress -->
+  <div>
+    <div class="dtfo-card">
+      <div class="dtfo-card-title">Progress to FIRE</div>
+      <div class="dtfo-card-subtitle">How close you are to your number</div>
+      <div class="progress-wrap">
+        <div class="progress-labels">
+          <span>$0</span>
+          <span id="prog-pct-label">0%</span>
+          <span id="prog-fire-label">$0</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+        </div>
+      </div>
+      <div style="margin-top:18px;">
+        <div class="gap-row"><span class="gap-row-label">Annual income</span><span class="gap-row-value" id="gr-income">&mdash;</span></div>
+        <div class="gap-row"><span class="gap-row-label">Annual expenses</span><span class="gap-row-value" id="gr-expenses">&mdash;</span></div>
+        <div class="gap-row"><span class="gap-row-label" id="gr-savings-label">Current annual savings</span><span class="gap-row-value" id="gr-savings">&mdash;</span></div>
+        <div class="gap-row"><span class="gap-row-label">Needed annual savings</span><span class="gap-row-value" id="gr-needed">&mdash;</span></div>
+        <div class="gap-row" style="border-top:2px solid var(--border);margin-top:4px;padding-top:12px;">
+          <span class="gap-row-label" style="font-weight:600;">Annual gap / surplus</span>
+          <span class="gap-row-value" id="gr-gap">&mdash;</span>
+        </div>
+      </div>
+      <div id="advice-box" class="advice-box amber" style="display:none;"></div>
+    </div>
+
+    <div class="dtfo-card">
+      <div class="dtfo-card-title">Retirement Budget</div>
+      <div class="dtfo-card-subtitle">What you'll need at retirement (adjusted expenses)</div>
+      <div class="gap-row"><span class="gap-row-label">Monthly essential</span><span class="gap-row-value" id="rb-essential">&mdash;</span></div>
+      <div class="gap-row"><span class="gap-row-label">Monthly discretionary</span><span class="gap-row-value" id="rb-disc">&mdash;</span></div>
+      <div class="gap-row"><span class="gap-row-label">Annual one-time</span><span class="gap-row-value" id="rb-annual">&mdash;</span></div>
+      <div class="gap-row"><span class="gap-row-label">Retirement spend rate</span><span class="gap-row-value" id="rb-rate">80%</span></div>
+      <div class="gap-row" style="border-top:2px solid var(--border);margin-top:4px;padding-top:12px;">
+        <span class="gap-row-label" style="font-weight:600;">Total annual in retirement</span>
+        <span class="gap-row-value amber" id="rb-total">&mdash;</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Expense: Budget vs Actual ── -->
+<div class="dtfo-full-width">
+  <div class="dtfo-card">
+    <div class="dtfo-card-title">Expected vs Actual Spending</div>
+    <div class="dtfo-card-subtitle">Your budget compared to YNAB transaction averages — are you on track?</div>
+    <div id="expense-comparison-wrap"></div>
+  </div>
+</div>
+
+<!-- ── Year-by-Year Forecast ── -->
+<div class="dtfo-full-width">
+  <div class="dtfo-card">
+    <div class="dtfo-card-title">Retirement Forecast</div>
+    <div class="dtfo-card-subtitle">Year-by-year portfolio milestones from today to FIRE and beyond</div>
+    <div class="table-wrap">
+      <table class="forecast-table">
+        <thead>
+          <tr>
+            <th>Age</th>
+            <th>Calendar Year</th>
+            <th>Portfolio Value</th>
+            <th>Annual Savings</th>
+            <th>FIRE Progress</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="forecast-table-body">
+          <tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-secondary);">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ── Scenario Builder ── -->
+<div class="dtfo-full-width" style="margin-top:0;">
+  <div class="dtfo-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:4px;">
+      <div>
+        <div class="dtfo-card-title">&#127918; Scenario Builder</div>
+        <div class="dtfo-card-subtitle">Adjust the sliders or pick a preset to see how changes move your FIRE date</div>
+      </div>
+      <button id="sc-reset-btn" style="padding:6px 14px;border:1px solid var(--border);background:transparent;border-radius:6px;font-size:0.78rem;cursor:pointer;color:var(--text-secondary);">Reset</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 280px;gap:24px;align-items:start;">
+
+      <!-- Left: sliders + presets -->
+      <div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;" id="sc-sliders"></div>
+
+        <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);margin-bottom:10px;">Quick Scenarios</div>
+        <div id="sc-presets" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;"></div>
+      </div>
+
+      <!-- Right: result panel -->
+      <div id="sc-result" style="background:var(--bg-primary);border-radius:12px;padding:20px;color:white;min-height:200px;">
+        <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:rgba(255,255,255,0.4);margin-bottom:12px;">Scenario Impact</div>
+        <div style="font-size:0.82rem;color:rgba(255,255,255,0.4);margin-top:8px;">Adjust sliders or pick a scenario to see your new FIRE date.</div>
+      </div>
+    </div>
+  </div>
+</div>

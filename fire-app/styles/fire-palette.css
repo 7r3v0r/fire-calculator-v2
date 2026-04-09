@@ -1,0 +1,67 @@
+/* ============================================
+   FIRE Dashboard — Color Palette
+   Usage: Link this file, then use var(--color-name)
+   e.g. background-color: var(--midnight);
+   ============================================ */
+
+:root {
+  /* --- Backgrounds & Surfaces --- */
+  --void:          #08090d;
+  --midnight:      #0f1117;
+  --charcoal:      #161822;
+  --surface:       #1c1f2e;
+  --card:          #232738;
+  --elevated:      #2a2f45;
+
+  /* --- Fire Core — Embers & Flame --- */
+  --deep-ember:    #7c2d12;
+  --burnt-sienna:  #b33a1a;
+  --blaze:         #dc4a1a;
+  --flame:         #f59e0b;
+  --amber-glow:    #fbbf24;
+  --spark:         #fde68a;
+
+  /* --- Earth, Ash & Smoke --- */
+  --soot:          #1c1412;
+  --dark-bark:     #3b2418;
+  --walnut:        #5c3a24;
+  --warm-clay:     #8b5e3c;
+  --ash:           #6b7280;
+  --smoke:         #9ca3af;
+
+  /* --- Deep Accents — Night & Mystic --- */
+  --abyss:         #1a0a2e;
+  --dark-plum:     #2d1b4e;
+  --nightshade:    #4c1d95;
+  --violet-ember:  #7c3aed;
+  --wine:          #6b1039;
+  --blood-moon:    #991b1b;
+
+  /* --- Forest & Growth --- */
+  --deep-pine:     #0a2118;
+  --forest-floor:  #14532d;
+  --moss:          #166534;
+  --growth:        #22863a;
+  --lichen:        #2d6a4f;
+
+  /* --- Text & UI (namespaced to avoid clash with main.css) --- */
+  --text-primary-fp:   #f1f1f4;
+  --text-secondary-fp: #a1a1b5;
+  --text-muted-fp:     #6b6b80;
+  --text-disabled-fp:  #3e3e50;
+  --text-inverse-fp:   #0f1117;
+
+  /* --- Semantic Tokens (map intent to color) --- */
+  --page-bg:        var(--midnight);
+  --card-bg:        var(--card);
+  --accent:         var(--flame);
+  --cta:            var(--blaze);
+  --positive:       var(--growth);
+  --warning:        var(--blood-moon);
+  --milestone:      var(--violet-ember);
+  --body-text:      var(--text-primary-fp);
+  --secondary-text: var(--text-secondary-fp);
+  --chart-highlight: var(--amber-glow);
+  --border-fp:      var(--elevated);
+  --ember-particle: var(--burnt-sienna);
+}

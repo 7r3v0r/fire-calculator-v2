@@ -46,7 +46,7 @@ while ($listener.IsListening) {
     $ctx = $listener.GetContext()
     $path = $ctx.Request.Url.LocalPath
 
-    if ($path -eq '/') { $path = '/fire-app/modules/income-expenses.html' }
+    if ($path -eq '/') { $path = '/fire-app/index.html' }
 
     $filePath = Join-Path $root ($path -replace '/', '\')
 

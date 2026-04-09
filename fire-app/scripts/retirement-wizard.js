@@ -197,6 +197,15 @@ window.RetirementWizard = (function() {
         'font-size: 0.9rem; font-weight: 600; color: #f59e0b;' +
         'min-width: 36px; text-align: right;' +
       '}' +
+      '.wizard-number-input {' +
+        'width: 90px; padding: 6px 10px; font-size: 0.95rem; font-weight: 600;' +
+        'font-family: inherit; border: 1px solid #e7e5e4; border-radius: 8px;' +
+        'background: #fafaf9; color: #1c1917; text-align: center; outline: none;' +
+        'transition: border-color 0.2s ease, box-shadow 0.2s ease;' +
+      '}' +
+      '.wizard-number-input:focus {' +
+        'border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,0.15);' +
+      '}' +
 
       /* Expense groups */
       '.wizard-expense-group {' +
@@ -567,8 +576,20 @@ window.RetirementWizard = (function() {
       return row;
     }
 
-    content.appendChild(makeSlider('Current Age', 'currentAge', 18, 80));
-    content.appendChild(makeSlider('Life Expectancy', 'lifeExpectancy', 60, 110));
+    // Current age — number input with arrows (more precise than a slider)
+    var ageGroup = el('div', { className: 'wizard-slider-row' });
+    ageGroup.appendChild(el('span', { className: 'wizard-slider-label' }, 'Current Age'));
+    var ageInput = el('input', {
+      type: 'number', className: 'wizard-number-input',
+      min: '18', max: '80', step: '1', value: String(wizardData.currentAge)
+    });
+    ageInput.addEventListener('input', function() {
+      var v = parseInt(ageInput.value, 10);
+      if (!isNaN(v) && v >= 18 && v <= 80) wizardData.currentAge = v;
+    });
+    ageGroup.appendChild(ageInput);
+    content.appendChild(ageGroup);
+    // Life expectancy stays at default (90) — exposed in Advanced Settings on the builder page
 
     var tip = el('div', { className: 'wizard-tip' });
     tip.appendChild(el('span', { className: 'wizard-tip-icon' }, '\uD83E\uDDD9\u200D\u2642\uFE0F'));
@@ -592,8 +613,9 @@ window.RetirementWizard = (function() {
   }
 
   function validateStep2() {
-    if (wizardData.lifeExpectancy <= wizardData.currentAge) {
-      alert('Life expectancy must be greater than your current age.');
+    var age = wizardData.currentAge;
+    if (!age || age < 18 || age > 80) {
+      alert('Please enter a valid age between 18 and 80.');
       return false;
     }
     return true;
@@ -1047,9 +1069,11 @@ window.RetirementWizard = (function() {
       baristaIncome.value = wizardData.baristaIncome.toLocaleString('en-US');
     }
 
-    // Store fire type
+    // Store values in RetirementStore (reliable even if DOM elements are absent)
     if (window.RetirementStore) {
       window.RetirementStore.set('fireType', wizardData.fireType);
+      window.RetirementStore.set('currentAge', wizardData.currentAge);
+      window.RetirementStore.set('lifeExpectancy', wizardData.lifeExpectancy);
     }
 
     // Trigger recalculation

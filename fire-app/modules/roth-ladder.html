@@ -1,0 +1,262 @@
+<!-- Page header -->
+<div class="page-header">
+  <div class="page-header-text">
+    <h1>Roth Ladder Simulator</h1>
+    <p>Plan your tax-free income pipeline for early retirement — see exactly when your money unlocks.</p>
+  </div>
+  <div id="fire-type-badge" class="fire-type-badge">Regular FIRE</div>
+</div>
+
+<!-- Explainer -->
+<div class="explainer">
+  <div class="explainer-title">
+    <span>How a Roth Conversion Ladder Works</span>
+  </div>
+  <p style="font-size:0.82rem; color:var(--text-secondary); line-height:1.5;">
+    If you retire before 59½, you can't touch your 401k or Traditional IRA without a 10% penalty — but a Roth Ladder lets you access that money penalty-free. The catch: each conversion takes <strong style="color:var(--text-primary);">5 years to unlock</strong>.
+  </p>
+  <div class="explainer-steps">
+    <div class="explainer-step">
+      <div class="step-num">1</div>
+      <div class="step-text"><strong>Bridge the gap</strong> — Live off taxable accounts &amp; cash during the first 5 years while the ladder builds.</div>
+    </div>
+    <div class="explainer-step">
+      <div class="step-num">2</div>
+      <div class="step-text"><strong>Convert each year</strong> — Move money from Traditional IRA / 401k to Roth IRA, staying in a low tax bracket.</div>
+    </div>
+    <div class="explainer-step">
+      <div class="step-num">3</div>
+      <div class="step-text"><strong>Wait 5 years</strong> — Each year's conversion "seasons" for 5 years before you can withdraw it penalty-free.</div>
+    </div>
+    <div class="explainer-step">
+      <div class="step-num">4</div>
+      <div class="step-text"><strong>Withdraw tax-free</strong> — Starting in Year 6, you draw from your ladder — zero federal income tax on qualified withdrawals.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Main layout -->
+<div class="layout">
+
+  <!-- LEFT: Inputs -->
+  <div>
+    <div class="card">
+      <div class="card-title">Your Numbers</div>
+      <div class="card-subtitle">Pre-filled from your FIRE Calculator data — adjust as needed.</div>
+
+      <div id="data-source-banner" class="data-source-banner">
+        Loaded from your saved FIRE Calculator data
+      </div>
+
+      <div class="section-label">Account Balances</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Traditional IRA Balance</label>
+          <div class="currency-input-wrap">
+            <span class="currency-prefix">$</span>
+            <input type="number" class="currency-input" id="in-trad-ira" min="0" step="1000" placeholder="0">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">401(k) Balance</label>
+          <div class="currency-input-wrap">
+            <span class="currency-prefix">$</span>
+            <input type="number" class="currency-input" id="in-401k" min="0" step="1000" placeholder="0">
+          </div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Roth IRA Balance</label>
+          <div class="currency-input-wrap">
+            <span class="currency-prefix">$</span>
+            <input type="number" class="currency-input" id="in-roth" min="0" step="1000" placeholder="0">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Taxable Brokerage</label>
+          <div class="currency-input-wrap">
+            <span class="currency-prefix">$</span>
+            <input type="number" class="currency-input" id="in-taxable" min="0" step="1000" placeholder="0">
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Cash / Emergency Fund (bridge funds)</label>
+        <div class="currency-input-wrap">
+          <span class="currency-prefix">$</span>
+          <input type="number" class="currency-input" id="in-cash" min="0" step="1000" placeholder="0">
+        </div>
+      </div>
+
+      <hr class="section-divider">
+      <div class="section-label">Retirement Plan</div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Current Age</label>
+          <input type="number" id="in-age" min="18" max="80" placeholder="35">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Target Retirement Age</label>
+          <input type="number" id="in-ret-age" min="18" max="80" placeholder="45">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Annual Expenses in Retirement ($)</label>
+          <div class="currency-input-wrap">
+            <span class="currency-prefix">$</span>
+            <input type="number" class="currency-input" id="in-expenses" min="0" step="500" placeholder="50000">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">FIRE Type</label>
+          <select id="in-fire-type">
+            <option value="lean">Lean FIRE</option>
+            <option value="regular" selected>Regular FIRE</option>
+            <option value="fat">Fat FIRE</option>
+            <option value="barista">Barista FIRE</option>
+            <option value="coast">Coast FIRE</option>
+          </select>
+        </div>
+      </div>
+
+      <hr class="section-divider">
+      <div class="section-label">Tax &amp; Return Assumptions</div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Filing Status</label>
+          <select id="in-filing">
+            <option value="single">Single</option>
+            <option value="married">Married Filing Jointly</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Expected Annual Return (%)</label>
+          <input type="number" id="in-return" min="0" max="20" step="0.5" placeholder="7">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Part-time / Side Income in Retirement ($/yr)</label>
+        <div class="currency-input-wrap">
+          <span class="currency-prefix">$</span>
+          <input type="number" class="currency-input" id="in-parttime" min="0" step="500" placeholder="0">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Metrics + strategy -->
+  <div>
+
+    <!-- Alert zone -->
+    <div id="alert-zone"></div>
+
+    <!-- Metrics -->
+    <div class="card">
+      <div class="card-title">Ladder Summary</div>
+      <div class="card-subtitle">Based on your inputs, here's your conversion plan.</div>
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-label">Annual Conversion</div>
+          <div class="metric-value amber" id="m-conversion">$--</div>
+          <div class="metric-sub">Traditional to Roth per year</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Tax on Conversion</div>
+          <div class="metric-value" id="m-tax">$--</div>
+          <div class="metric-sub" id="m-tax-rate">Effective rate: --%</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Bridge Funds</div>
+          <div class="metric-value blue" id="m-bridge">$--</div>
+          <div class="metric-sub" id="m-bridge-years">Covers -- years</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Bridge Shortfall</div>
+          <div class="metric-value" id="m-shortfall">$--</div>
+          <div class="metric-sub">Additional funds needed</div>
+        </div>
+        <div class="metric-card full-width">
+          <div class="metric-label">Traditional Balance Available to Convert</div>
+          <div class="metric-value" id="m-trad-total">$--</div>
+          <div class="metric-sub" id="m-trad-years">Funds -- years of conversions</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tax bracket -->
+    <div class="card">
+      <div class="card-title">Tax Bracket Strategy</div>
+      <div class="card-subtitle">Optimal conversion amount to minimize lifetime taxes.</div>
+      <div id="bracket-strategy"></div>
+    </div>
+
+    <!-- FIRE type strategy -->
+    <div class="card">
+      <div class="card-title">Your FIRE Type Playbook</div>
+      <div class="card-subtitle">How this strategy fits your FIRE approach.</div>
+      <div id="fire-strategy"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Pipeline chart -->
+<div class="full-width">
+  <div class="card">
+    <div class="card-title">Conversion Pipeline</div>
+    <div class="card-subtitle">Each bar is one year's conversion. Amber = waiting (5-year lock). Green = accessible. Blue = bridge funds being spent.</div>
+    <div class="chart-wrap">
+      <svg id="pipeline-chart"></svg>
+    </div>
+    <div class="chart-legend">
+      <div class="legend-item">
+        <div class="legend-swatch" style="background:#3b82f6; opacity:0.75;"></div>
+        Bridge funds (taxable / cash)
+      </div>
+      <div class="legend-item">
+        <div class="legend-swatch" style="background:#f59e0b;"></div>
+        Conversion seasoning (5-yr wait)
+      </div>
+      <div class="legend-item">
+        <div class="legend-swatch" style="background:#22c55e;"></div>
+        Ladder accessible (withdraw tax-free)
+      </div>
+      <div class="legend-item">
+        <div class="legend-swatch" style="background:#a855f7; opacity:0.5;"></div>
+        Existing Roth (always accessible after 59½)
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Year-by-year table -->
+<div class="full-width">
+  <div class="card">
+    <div class="card-title">Year-by-Year Breakdown</div>
+    <div class="card-subtitle">Your complete ladder plan from retirement through Year 20.</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Year</th>
+            <th>Age</th>
+            <th>Phase</th>
+            <th>Withdraw From</th>
+            <th>Conversion Amount</th>
+            <th>Tax Owed</th>
+            <th>Bridge Remaining</th>
+            <th>Trad. Balance</th>
+            <th>Accessible Ladder</th>
+          </tr>
+        </thead>
+        <tbody id="ladder-table-body">
+          <tr><td colspan="9" style="text-align:center; color:var(--text-secondary); padding:24px;">Enter your information above to generate the ladder.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

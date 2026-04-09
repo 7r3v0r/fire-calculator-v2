@@ -4,104 +4,7 @@
    person's inputs occupy subsequent columns. Controlled by --person-count.
    ======================================================================== */
 
-/* ========== CSS VARIABLES (standalone fallbacks) ========== */
-
-:root {
-  --bg-primary: #fafaf9;
-  --bg-secondary: #ffffff;
-  --bg-tertiary: #f5f5f4;
-  --text-primary: #1c1917;
-  --text-secondary: #57534e;
-  --text-muted: #a8a29e;
-  --text-inverse: #1c1917;
-  --accent-green: #22c55e;
-  --accent-amber: #f59e0b;
-  --accent-orange: #f97316;
-  --accent-blue: #3b82f6;
-  --accent-red: #ef4444;
-  --accent-purple: #a855f7;
-  --border: #e7e5e4;
-  --shadow: rgba(0, 0, 0, 0.05);
-  --glow-warm: rgba(245, 158, 11, 0);
-  --font-main: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --radius: 12px;
-  --radius-sm: 8px;
-  --transition: 200ms ease;
-}
-
-[data-theme="dark"] {
-  --bg-primary: #0f1117;
-  --bg-secondary: #1a1d28;
-  --bg-tertiary: #242836;
-  --text-primary: #f5f5f4;
-  --text-secondary: #a8a29e;
-  --text-muted: #78716c;
-  --text-inverse: #1c1917;
-  --border: #2a2e3a;
-  --shadow: rgba(0, 0, 0, 0.3);
-  --glow-warm: rgba(245, 158, 11, 0.15);
-}
-
-/* ========== BASE RESET ========== */
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-body.ie-standalone {
-  margin: 0;
-  padding: 0;
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-  font-family: var(--font-main);
-  font-size: 16px;
-  line-height: 1.5;
-  transition: background-color var(--transition), color var(--transition);
-}
-
-/* ========== STANDALONE HEADER ========== */
-
-.ie-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1.25rem 2rem;
-  background-color: var(--bg-secondary);
-  border-bottom: 1px solid var(--border);
-  position: sticky;
-  top: 0;
-  z-index: 100;
-}
-
-.ie-header-left {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.ie-logo {
-  font-size: 1.5rem;
-  font-weight: 800;
-  letter-spacing: -0.05em;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.ie-logo-text {
-  background: linear-gradient(135deg, var(--accent-orange), var(--accent-amber));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.ie-header-right {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
+/* Variables, resets, body, and standalone header provided by main.css */
 
 /* ========== LAYOUT ========== */
 
@@ -1222,12 +1125,6 @@ body.ie-standalone {
     padding: 1rem;
   }
 
-  .ie-header {
-    padding: 1rem;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-  }
-
   /* Hide the grid, show mobile stacked layout */
   .ie-grid-wrapper {
     display: none;
@@ -1358,3 +1255,107 @@ body.ie-standalone {
     font-size: 1.4rem;
   }
 }
+
+.ie-ynab-import-btn {
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--accent-amber);
+  border-radius: var(--radius-sm);
+  background: rgba(245,158,11,0.08);
+  color: #b45309;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background var(--transition), border-color var(--transition);
+  white-space: nowrap;
+}
+.ie-ynab-import-btn:hover { background: rgba(245,158,11,0.15); }
+
+/* YNAB Import Modal */
+.ie-ynab-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+.ie-ynab-modal-overlay[hidden] { display: none !important; }
+.ie-ynab-modal {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  max-width: 560px;
+  width: 100%;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+}
+.ie-ynab-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.ie-ynab-modal-header h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0;
+}
+.ie-ynab-modal-close {
+  background: none;
+  border: none;
+  font-size: 1rem;
+  cursor: pointer;
+  color: var(--text-secondary);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.ie-ynab-modal-close:hover { background: var(--bg-tertiary); }
+.ie-ynab-modal-range {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+.ie-ynab-modal-hint {
+  font-size: 0.8rem;
+  color: #57534e;
+  margin-bottom: 12px;
+}
+.ie-ynab-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.ie-btn-secondary {
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background var(--transition);
+}
+.ie-btn-secondary:hover { background: var(--bg-tertiary); }
+.ie-ynab-modal-actions .ie-btn-primary {
+  padding: 0.4rem 1.1rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--accent-amber);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: opacity var(--transition);
+}
+.ie-ynab-modal-actions .ie-btn-primary:hover { opacity: 0.88; }

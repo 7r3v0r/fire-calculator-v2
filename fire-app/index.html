@@ -83,6 +83,18 @@
         <span class="nav-icon">🏗️</span>
         <span class="nav-label">Retirement Builder</span>
       </button>
+      <button class="nav-btn" data-page="roth-ladder">
+        <span class="nav-icon">🪜</span>
+        <span class="nav-label">Roth Ladder</span>
+      </button>
+      <button class="nav-btn" data-page="my-dtfo">
+        <span class="nav-icon">🔥</span>
+        <span class="nav-label">My DTFO</span>
+      </button>
+      <button class="nav-btn" data-page="my-assets">
+        <span class="nav-icon">🏦</span>
+        <span class="nav-label">My Assets</span>
+      </button>
     </nav>
 
     <!-- MAIN CONTENT AREA -->
@@ -113,6 +125,19 @@
 
       <!-- ==================== PAGE: FIRE SANDBOX ==================== -->
       <div class="page active" id="page-sandbox">
+
+        <!-- ONBOARDING BANNER (shown once to new users) -->
+        <div class="onboarding-banner" id="onboarding-banner" hidden>
+          <button class="onboarding-close" id="onboarding-close" aria-label="Dismiss">&#x2715;</button>
+          <div class="onboarding-title">👋 Welcome to FIRE Calculator</div>
+          <p class="onboarding-desc">Not sure where to start? Follow these steps to get meaningful projections:</p>
+          <ol class="onboarding-steps">
+            <li><button class="onboarding-link" data-page="income">💰 Income &amp; Expenses</button> — Enter your paycheck breakdown first</li>
+            <li><button class="onboarding-link" data-page="expenses">📂 YNAB Import</button> — Import your spending history (optional but powerful)</li>
+            <li><button class="onboarding-link" data-page="assets">📈 Assets</button> &amp; <button class="onboarding-link" data-page="liabilities">💳 Liabilities</button> — Add your balances</li>
+            <li>Come back here to see your personalized FIRE timeline 🔥</li>
+          </ol>
+        </div>
 
         <!-- DASHBOARD -->
         <section class="dashboard" id="dashboard">
@@ -320,6 +345,10 @@
                   <span class="slider-value"><span id="value-spending-retirement-rate">80</span>%</span>
                 </div>
                 <div class="helper-text">% of current spending in retirement</div>
+              </div>
+              <div id="ynab-sync-card" style="display:none;align-items:center;gap:0.75rem;margin-top:0.75rem;padding:0.55rem 0.75rem;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.3);border-radius:0.5rem;font-size:0.8rem;">
+                <span style="flex:1;color:var(--text-muted,#9ca3af);">&#128196; YNAB data available &middot; last: <span id="ynab-sync-date">—</span></span>
+                <button id="ynab-sync-now-btn" style="padding:0.2rem 0.55rem;border:1px solid #f59e0b;background:transparent;color:#f59e0b;border-radius:0.375rem;cursor:pointer;font-size:0.75rem;white-space:nowrap;">Sync now</button>
               </div>
             </div>
           </div>
@@ -542,6 +571,21 @@
             </a>
           </div>
         </div>
+      </div>
+
+      <!-- PAGE: ROTH LADDER (dynamic module) -->
+      <div class="page" id="page-roth-ladder">
+        <div class="module-loading"><div class="module-spinner"></div><p>Loading...</p></div>
+      </div>
+
+      <!-- PAGE: MY DTFO (dynamic module) -->
+      <div class="page" id="page-my-dtfo">
+        <div class="module-loading"><div class="module-spinner"></div><p>Loading...</p></div>
+      </div>
+
+      <!-- PAGE: MY ASSETS (dynamic module) -->
+      <div class="page" id="page-my-assets">
+        <div class="module-loading"><div class="module-spinner"></div><p>Loading...</p></div>
       </div>
 
       <!-- FOOTER (always visible) -->
