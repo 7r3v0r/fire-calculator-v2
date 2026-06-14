@@ -160,6 +160,113 @@
     });
   }
 
+  // ---- Connectivity banner ----------------------------------------------------
+  // When the server is unreachable the app silently falls back to plain
+  // localStorage and mirrors NOTHING — edits made now would vanish if the browser
+  // cache were cleared. That fallback used to be console-only; surface it so the
+  // "not saving" state is never silent.
+  var bannerEl = null;
+  var bannerDismissed = false;
+
+  function whenBody(cb) {
+    if (document.body) cb();
+    else document.addEventListener('DOMContentLoaded', cb, { once: true });
+  }
+
+  function ensureBannerStyles() {
+    if (document.getElementById('storage-sync-banner-styles')) return;
+    var style = document.createElement('style');
+    style.id = 'storage-sync-banner-styles';
+    style.textContent =
+      '.fire-offline-banner{position:fixed;left:0;right:0;bottom:0;z-index:9998;' +
+      'display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;' +
+      'padding:10px 16px;font-size:14px;font-weight:600;font-family:inherit;' +
+      'color:#1a1205;background:var(--accent-amber,#f59e0b);' +
+      'box-shadow:0 -2px 12px rgba(0,0,0,0.25);}' +
+      '.fire-offline-banner__msg{display:flex;align-items:center;gap:8px;}' +
+      '.fire-offline-banner__btn{cursor:pointer;border:1px solid rgba(0,0,0,0.35);' +
+      'background:rgba(0,0,0,0.08);color:#1a1205;border-radius:6px;padding:4px 12px;' +
+      'font:600 13px inherit;}' +
+      '.fire-offline-banner__btn[disabled]{opacity:0.6;cursor:default;}' +
+      '.fire-offline-banner__btn:not([disabled]):hover{background:rgba(0,0,0,0.18);}' +
+      '.fire-offline-banner__x{cursor:pointer;border:none;background:transparent;' +
+      'color:#1a1205;font-size:18px;line-height:1;padding:0 4px;opacity:0.7;}' +
+      '.fire-offline-banner__x:hover{opacity:1;}';
+    document.head.appendChild(style);
+  }
+
+  function showOfflineBanner() {
+    if (bannerDismissed) return;
+    whenBody(function () {
+      ensureBannerStyles();
+      if (!bannerEl) {
+        bannerEl = document.createElement('div');
+        bannerEl.className = 'fire-offline-banner';
+        bannerEl.setAttribute('role', 'alert');
+        bannerEl.innerHTML =
+          '<span class="fire-offline-banner__msg">' +
+          '<span aria-hidden="true">⚠️</span>' +
+          '<span>Offline &mdash; your changes are <u>not</u> being saved. ' +
+          'Start the local server, then retry.</span></span>' +
+          '<button type="button" class="fire-offline-banner__btn">Retry</button>' +
+          '<button type="button" class="fire-offline-banner__x" aria-label="Dismiss">×</button>';
+        bannerEl.querySelector('.fire-offline-banner__btn')
+          .addEventListener('click', onRetryClick);
+        bannerEl.querySelector('.fire-offline-banner__x')
+          .addEventListener('click', function () { bannerDismissed = true; hideOfflineBanner(); });
+        document.body.appendChild(bannerEl);
+      }
+      bannerEl.style.display = 'flex';
+    });
+  }
+
+  function hideOfflineBanner() {
+    if (bannerEl) bannerEl.style.display = 'none';
+  }
+
+  function onRetryClick() {
+    var btn = bannerEl && bannerEl.querySelector('.fire-offline-banner__btn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Retrying…'; }
+    reconnect().then(function (ok) {
+      if (!ok && btn) { btn.disabled = false; btn.textContent = 'Retry'; }
+    });
+  }
+
+  function onSyncSuccess() {
+    flushFailures = 0;
+    hideOfflineBanner();
+  }
+
+  function onSyncFailure() {
+    // Tolerate a single transient blip; only warn once it's clearly an outage.
+    if (++flushFailures >= 2) showOfflineBanner();
+  }
+
+  // Re-establish the server connection after an offline stretch. Local storage is
+  // the freshest copy while offline (the write-through wrapper skips queuing when
+  // serverAvailable is false), so on reconnect we PUSH the full local dump up
+  // rather than pulling — never clobber the user's offline edits with older
+  // server state. Resolves true on success, false on failure.
+  function reconnect() {
+    var payload = dumpLocal();
+    var queued = pending;                 // any deletions queued before going offline
+    Object.keys(queued).forEach(function (k) { payload[k] = queued[k]; });
+    pending = {};
+    return putToServer(payload).then(function (res) {
+      if (!res || !res.ok) throw new Error('PUT ' + STATE_URL + ' -> ' + (res && res.status));
+      serverAvailable = true;
+      onSyncSuccess();
+      return true;
+    }).catch(function () {
+      // Restore what we cleared so nothing is dropped, and keep the warning up.
+      Object.keys(queued).forEach(function (k) { if (!(k in pending)) pending[k] = queued[k]; });
+      flushFailures = 2;
+      showOfflineBanner();
+      scheduleFlush();
+      return false;
+    });
+  }
+
   function hydrate() {
     return fetch(STATE_URL, { method: 'GET' })
       .then(function (res) {
@@ -202,12 +309,16 @@
     } catch (e) { /* nothing more we can do on unload */ }
   });
 
-  var readyPromise = hydrate();
+  var readyPromise = hydrate().then(function () {
+    // hydrate() sets serverAvailable; warn now if we booted without a server.
+    if (!serverAvailable) showOfflineBanner();
+  });
 
   window.StorageSync = {
     hydrate: function () { return readyPromise; },
     ready: readyPromise,
     isServerAvailable: function () { return serverAvailable; },
+    reconnect: reconnect,
     flush: flush
   };
 })();
