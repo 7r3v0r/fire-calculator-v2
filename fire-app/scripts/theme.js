@@ -15,7 +15,7 @@
     if (saved) {
       isDark = saved === 'dark';
     } else {
-      isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      isDark = true;
     }
 
     reduceMotion = localStorage.getItem('fire-reduce-motion') === 'true' ||

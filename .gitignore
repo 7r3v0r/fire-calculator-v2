@@ -1,2 +1,6 @@
 # Local backup snapshots (not version-controlled)
 backups/
+
+# Local server data: personal finance state, API cache, and secrets (API keys/tokens).
+# Never commit this — it is your private data and lives in your OneDrive folder.
+server-data/

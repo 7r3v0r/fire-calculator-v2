@@ -181,6 +181,9 @@
     // YNAB sync indicator
     safeInit('YnabSync', function() { initYnabSyncCard(); });
 
+    // Header "Days-to-F*ck-Off" live countdown
+    safeInit('FireCountdown', function() { initCountdown(); });
+
     // Wire UI
     initPageNav();
 
@@ -208,10 +211,11 @@
     // Award XP for daily visit
     window.FireGamification.awardXP(10, 'Daily visit', 'visit_' + new Date().toISOString().slice(0, 10));
 
-    // Check for first-time visitor quiz prompt
-    if (!window.FireQuiz.getResult()) {
-      setTimeout(function() { window.FireQuiz.show(); }, 1500);
-    }
+    // Auto-launch of the FIRE Type quiz on load is disabled for now.
+    // To re-enable, uncomment the block below.
+    // if (!window.FireQuiz.getResult()) {
+    //   setTimeout(function() { window.FireQuiz.show(); }, 1500);
+    // }
 
     // Onboarding banner -- show once to new users
     var ONBOARDING_KEY = 'fire-onboarding-dismissed';
@@ -237,6 +241,9 @@
   }
 
   function onInputChange(inputs) {
+    // Refresh the header countdown when sandbox inputs change
+    syncCountdown();
+
     // Update dashboard metrics
     updateDashboard(inputs);
 
@@ -393,6 +400,8 @@
         // Scroll main content to top
         var main = document.querySelector('.main-content');
         if (main) main.scrollTop = 0;
+        // Data may have changed on the page we just left
+        syncCountdown();
       });
     });
   }
@@ -583,8 +592,163 @@
     }
   }
 
-  // Boot
-  document.addEventListener('DOMContentLoaded', init);
+  // ── Header "Days-to-F*ck-Off" countdown ─────────────────────────────────
+  // Mirrors the FIRE-date math in my-dtfo.js so the header agrees with the
+  // My DTFO hero. We anchor a fixed target timestamp once and tick toward it,
+  // re-anchoring only when the underlying day-count actually changes.
+
+  var DAY_MS = 86400000;
+  var _cdTargetMs = null;   // fixed wall-clock instant we're counting down to
+  var _cdDays = null;       // last computed whole days-to-FIRE (re-anchor trigger)
+  var _cdState = null;      // 'ok' | 'nodata' | 'achieved' | 'never'
+
+  // Compute days-to-FIRE from stored data, matching my-dtfo.js's projection.
+  function computeFireDays() {
+    var d;
+    try { d = JSON.parse(localStorage.getItem('fire-app-data') || '{}'); } catch (e) { d = {}; }
+
+    var currentAge = d.currentAge || 30;
+    var targetAge  = d.targetRetirementAge || 55;
+    var r          = (d.annualReturn || 7) / 100;
+    var swr        = (d.safeWithdrawalRate || 4) / 100;
+    var retirePct  = (d.retirementSpendingRate || 80) / 100;
+
+    var annualSpend = ((d.monthlyEssentialExpenses || 0) + (d.monthlyDiscretionaryExpenses || 0)) * 12 +
+                      (d.annualOneTimeExpenses || 0);
+    var retireSpend = annualSpend * retirePct;
+    var fireNum     = swr > 0 && retireSpend > 0 ? retireSpend / swr : 0;
+
+    // Per-type assets from the live tracker (preferred), else flat fields.
+    var byType = {};
+    var tracker = [];
+    try { tracker = JSON.parse(localStorage.getItem('fire-asset-tracker') || '[]'); } catch (e) {}
+    var nw = 0;
+    tracker.forEach(function (a) {
+      nw += (a.balance || 0);
+      if (!byType[a.type]) byType[a.type] = { balance: 0, annualContrib: 0 };
+      byType[a.type].balance += (a.balance || 0);
+      byType[a.type].annualContrib += (a.monthlyContrib || 0) * 12;
+    });
+    if (nw === 0) {
+      nw = (d.traditional401k || 0) + (d.rothIRA || 0) + (d.traditionalIRA || 0) +
+           (d.taxableBrokerage || 0) + (d.cashEmergencyFund || 0) +
+           (d.homeEquity || 0) + (d.otherAssets || 0);
+    }
+
+    if (fireNum <= 0) return { state: 'nodata' };
+    if (nw >= fireNum) return { state: 'achieved' };
+
+    var annualSavings = (d.incomeGross || 0) - annualSpend;
+    var typeKeys = Object.keys(byType).filter(function (k) {
+      return byType[k].balance > 0 || byType[k].annualContrib > 0;
+    });
+    var trackedContrib = typeKeys.reduce(function (s, k) { return s + byType[k].annualContrib; }, 0);
+    if (trackedContrib > 0) annualSavings = trackedContrib;
+
+    var maxAge = Math.max(targetAge + 15, currentAge + 45);
+    var fireAge = null;
+
+    if (typeKeys.length > 0) {
+      // Stacked per-type projection (matches the tracker-driven path in my-dtfo).
+      var bals = {};
+      typeKeys.forEach(function (k) { bals[k] = byType[k].balance; });
+      for (var a = currentAge; a <= maxAge; a++) {
+        if (a > currentAge) {
+          typeKeys.forEach(function (k) { bals[k] = bals[k] * (1 + r) + byType[k].annualContrib; });
+        }
+        var tot = typeKeys.reduce(function (s, k) { return s + Math.max(0, bals[k]); }, 0);
+        if (tot >= fireNum) { fireAge = a; break; }
+      }
+    } else {
+      // Flat single-balance projection.
+      var bal = nw;
+      for (var ag = currentAge; ag <= maxAge; ag++) {
+        if (ag > currentAge) bal = bal * (1 + r) + annualSavings;
+        if (bal >= fireNum) { fireAge = ag; break; }
+      }
+    }
+
+    if (fireAge === null) return { state: 'never' };
+    return { state: 'ok', days: Math.round((fireAge - currentAge) * 365.25) };
+  }
+
+  // Recompute and re-anchor the target only when the estimate changes, so the
+  // per-second tick stays smooth between data edits.
+  function syncCountdown() {
+    var res = computeFireDays();
+    if (res.state !== _cdState || res.days !== _cdDays) {
+      _cdState = res.state;
+      _cdDays = res.days != null ? res.days : null;
+      _cdTargetMs = res.state === 'ok' ? Date.now() + res.days * DAY_MS : null;
+      if (res.state === 'ok') renderCountdown(); else renderStatic();
+    }
+  }
+
+  function plural(n, unit) { return n + ' ' + unit + (n === 1 ? '' : 's'); }
+
+  // Static (non-ticking) header states. Rendered once on state change rather
+  // than every second so the "update finances" link isn't rebuilt under the
+  // user's cursor.
+  function renderStatic() {
+    var elc = document.getElementById('dtfo-countdown');
+    if (!elc) return;
+    if (_cdState === 'achieved') { elc.textContent = "you're free — go F off! 🎉"; return; }
+    // nodata / never → no countdown yet: show infinity + a link to My DTFO
+    elc.innerHTML = '<span class="dtfo-static"><span class="dtfo-infinity">∞</span><a href="#my-dtfo" class="dtfo-link">update finances</a></span>';
+    var link = elc.querySelector('.dtfo-link');
+    if (link) link.addEventListener('click', function (e) {
+      e.preventDefault();
+      var btn = document.querySelector('.nav-btn[data-page="my-dtfo"]');
+      if (btn) btn.click();
+    });
+  }
+
+  function renderCountdown() {
+    if (_cdState !== 'ok' || _cdTargetMs === null) return;  // static states set on change
+    var elc = document.getElementById('dtfo-countdown');
+    if (!elc) return;
+
+    var remain = _cdTargetMs - Date.now();
+    if (remain <= 0) { elc.textContent = "T-minus 0 — you're free! 🎉"; return; }
+
+    var totalDays = Math.floor(remain / DAY_MS);
+    var years = Math.floor(totalDays / 365);
+    var days  = totalDays - years * 365;
+    var rem   = remain - totalDays * DAY_MS;
+    var hours = Math.floor(rem / 3600000);
+    rem -= hours * 3600000;
+    var minutes = Math.floor(rem / 60000);
+    var seconds = Math.floor((rem - minutes * 60000) / 1000);
+
+    elc.textContent = 'T-minus ' +
+      plural(years, 'Year') + ', ' +
+      plural(days, 'Day') + ', ' +
+      plural(hours, 'Hour') + ', ' +
+      plural(minutes, 'Minute') + ', ' +
+      plural(seconds, 'Second');
+  }
+
+  function initCountdown() {
+    syncCountdown();
+    setInterval(renderCountdown, 1000);  // smooth per-second tick toward a fixed target
+    setInterval(syncCountdown, 20000);   // pick up cross-module data edits
+  }
+
+  // Boot — wait for BOTH the DOM and server-state hydration before init, so
+  // every module reads already-restored data from localStorage. If the sync
+  // layer is absent or the server is down, hydrate() resolves immediately and
+  // the app runs on plain localStorage.
+  function boot() {
+    var hydration = (window.StorageSync && window.StorageSync.hydrate)
+      ? window.StorageSync.hydrate()
+      : Promise.resolve();
+    hydration.then(init);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
 
   window.FireApp = { init: init };
 })();

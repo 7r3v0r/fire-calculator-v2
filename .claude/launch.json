@@ -3,10 +3,9 @@
   "configurations": [
     {
       "name": "fire-app",
-      "runtimeExecutable": "cmd",
-      "runtimeArgs": ["/c", "powershell.exe -NoProfile -ExecutionPolicy Bypass -File serve.ps1"],
-      "port": 3500,
-      "autoPort": true
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["server.js"],
+      "port": 8137
     }
   ]
 }

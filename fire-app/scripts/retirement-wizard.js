@@ -1136,12 +1136,13 @@ window.RetirementWizard = (function() {
     injectStyles();
     addRestartButton();
 
-    // Auto-show for first-time visitors
-    if (!localStorage.getItem('fire-wizard-completed')) {
-      setTimeout(function() {
-        show();
-      }, 1000);
-    }
+    // Auto-show on first visit is disabled for now. Open the wizard manually
+    // with the restart button. To re-enable, uncomment the block below.
+    // if (!localStorage.getItem('fire-wizard-completed')) {
+    //   setTimeout(function() {
+    //     show();
+    //   }, 1000);
+    // }
   }
 
   // ============================================================================

@@ -27,7 +27,7 @@
       </div>
 
       <div class="header-center">
-        <h1 class="app-title">Financial Independence, Retire Early</h1>
+        <h1 class="app-title">My Days-to-F*ck-Off: <span id="dtfo-countdown" class="dtfo-countdown">&mdash;</span></h1>
       </div>
 
       <div class="header-right">
@@ -63,10 +63,6 @@
         <span class="nav-icon">🔥</span>
         <span class="nav-label">My DTFO</span>
       </button>
-      <button class="nav-btn" data-page="roth-ladder">
-        <span class="nav-icon">🪜</span>
-        <span class="nav-label">Roth Ladder</span>
-      </button>
       <button class="nav-btn" data-page="income">
         <span class="nav-icon">💰</span>
         <span class="nav-label">Income</span>
@@ -82,6 +78,13 @@
       <button class="nav-btn" data-page="liabilities">
         <span class="nav-icon">💳</span>
         <span class="nav-label">Liabilities</span>
+      </button>
+
+      <!-- Roth Ladder is a planning tool, set apart from the core data sets above -->
+      <div class="nav-divider" aria-hidden="true"></div>
+      <button class="nav-btn" data-page="roth-ladder">
+        <span class="nav-icon">🪜</span>
+        <span class="nav-label">Roth Ladder</span>
       </button>
     </nav>
 
@@ -585,7 +588,7 @@
             <button class="btn-secondary btn-sm" id="btn-share-url">🔗 Share URL</button>
           </div>
           <div class="footer-info">
-            <p class="privacy-notice">🔒 All data is stored locally on your device. Nothing is sent to any server.</p>
+            <p class="privacy-notice">🔒 Your data is saved to a local server on your computer and backed up to your OneDrive. Nothing is sent to any third-party server.</p>
           </div>
         </div>
       </footer>
@@ -656,12 +659,15 @@
   <!-- CONFETTI CANVAS -->
   <canvas id="confetti-canvas" class="confetti-canvas" hidden></canvas>
 
-  <!-- LIBRARIES (CDN) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+  <!-- LIBRARIES -->
+  <!-- d3 is vendored locally so charts work offline (zero runtime network calls). -->
+  <script src="vendor/d3.v7.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 
   <!-- APP SCRIPTS (order matters) -->
+  <!-- Storage sync MUST load first: it wraps localStorage and hydrates from the local server. -->
+  <script src="scripts/storage-sync.js"></script>
   <script src="scripts/engine.js"></script>
   <script src="scripts/theme.js"></script>
   <script src="scripts/sound.js"></script>

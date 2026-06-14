@@ -4,18 +4,19 @@
  */
 (function() {
   var STORAGE_KEY = 'fire-portfolio';
-  var API_KEY_STORAGE = 'fire-portfolio-api-key-enc';
   var HISTORY_KEY = 'fire-portfolio-history';
   var SNAPSHOTS_KEY = 'fire-portfolio-snapshots';
   var EDIT_LOG_KEY = 'fire-portfolio-edit-log';
   var LAST_REFRESH_KEY = 'fire-portfolio-last-refresh';
-  var FINNHUB_BASE = 'https://finnhub.io/api/v1/quote';
-  var FINNHUB_CANDLE_BASE = 'https://finnhub.io/api/v1/stock/candle';
+  // Prices now flow through the local server's caching proxy, which holds the
+  // Finnhub key server-side and limits redundant upstream pulls.
+  var FINNHUB_QUOTE_URL = '/api/finnhub/quote';
+  var FINNHUB_CANDLE_URL = '/api/finnhub/candle';
   var REFRESH_DELAY_MS = 1000;
   var holdings = [];
   var changeCallbacks = [];
   var refreshing = false;
-  var cachedApiKey = null;
+  var keyConfigured = false;
 
   function generateId() {
     return 'h_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
@@ -161,131 +162,41 @@
     if (el) el.textContent = formatFriendlyDate(isoStr || localStorage.getItem(LAST_REFRESH_KEY));
   }
 
-  // ========== ENCRYPTED API KEY STORAGE (AES-GCM + PBKDF2) ==========
+  // ========== API KEY (stored server-side, never in the browser) ==========
 
-  function arrayBufToBase64(buf) {
-    var bytes = new Uint8Array(buf);
-    var binary = '';
-    for (var i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-    return btoa(binary);
-  }
+  // The Finnhub key lives on the local server (server-data/secrets.json) and is
+  // injected into upstream requests by the /api/finnhub proxy. The browser only
+  // learns WHETHER a key is configured, never the key itself.
 
-  function base64ToArrayBuf(b64) {
-    var binary = atob(b64);
-    var bytes = new Uint8Array(binary.length);
-    for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-    return bytes.buffer;
-  }
-
-  function deriveKey(passphrase, salt) {
-    var enc = new TextEncoder();
-    return crypto.subtle.importKey('raw', enc.encode(passphrase), 'PBKDF2', false, ['deriveKey'])
-      .then(function(keyMaterial) {
-        return crypto.subtle.deriveKey(
-          { name: 'PBKDF2', salt: salt, iterations: 100000, hash: 'SHA-256' },
-          keyMaterial,
-          { name: 'AES-GCM', length: 256 },
-          false,
-          ['encrypt', 'decrypt']
-        );
-      });
-  }
-
-  function encryptApiKey(apiKey, passphrase) {
-    var salt = crypto.getRandomValues(new Uint8Array(16));
-    var iv = crypto.getRandomValues(new Uint8Array(12));
-    var enc = new TextEncoder();
-    return deriveKey(passphrase, salt)
-      .then(function(key) {
-        return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, enc.encode(apiKey));
-      })
-      .then(function(encrypted) {
-        var payload = {
-          salt: arrayBufToBase64(salt),
-          iv: arrayBufToBase64(iv),
-          data: arrayBufToBase64(encrypted)
-        };
-        localStorage.setItem(API_KEY_STORAGE, JSON.stringify(payload));
-        cachedApiKey = apiKey;
-        return true;
-      });
-  }
-
-  function decryptApiKey(passphrase) {
-    try {
-      var stored = localStorage.getItem(API_KEY_STORAGE);
-      if (!stored) return Promise.reject(new Error('No API key stored'));
-      var payload = JSON.parse(stored);
-      var salt = new Uint8Array(base64ToArrayBuf(payload.salt));
-      var iv = new Uint8Array(base64ToArrayBuf(payload.iv));
-      var data = base64ToArrayBuf(payload.data);
-      return deriveKey(passphrase, salt)
-        .then(function(key) {
-          return crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, data);
-        })
-        .then(function(decrypted) {
-          var apiKey = new TextDecoder().decode(decrypted);
-          cachedApiKey = apiKey;
-          return apiKey;
-        });
-    } catch (e) {
-      return Promise.reject(e);
-    }
+  function refreshKeyStatus() {
+    return fetch('/api/config/keys/status')
+      .then(function(r) { return r.ok ? r.json() : { finnhub: false }; })
+      .then(function(s) { keyConfigured = !!(s && s.finnhub); return keyConfigured; })
+      .catch(function() { keyConfigured = false; return false; });
   }
 
   function hasStoredApiKey() {
-    return localStorage.getItem(API_KEY_STORAGE) !== null;
+    return keyConfigured;
+  }
+
+  function setApiKey(apiKey) {
+    return fetch('/api/config/keys', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ finnhub: apiKey })
+    }).then(function(r) {
+      if (!r.ok) throw new Error('Could not save key');
+      return r.json();
+    }).then(function(s) { keyConfigured = !!(s && s.finnhub); return true; });
   }
 
   function clearApiKey() {
-    localStorage.removeItem(API_KEY_STORAGE);
-    cachedApiKey = null;
-  }
-
-  function setApiKey(apiKey, passphrase) {
-    return encryptApiKey(apiKey, passphrase);
-  }
-
-  function promptForPassphrase(action) {
-    return new Promise(function(resolve, reject) {
-      var overlay = document.getElementById('passphrase-overlay');
-      var input = document.getElementById('passphrase-input');
-      var confirmBtn = document.getElementById('passphrase-confirm');
-      var cancelBtn = document.getElementById('passphrase-cancel');
-      var title = document.getElementById('passphrase-title');
-      var errorEl = document.getElementById('passphrase-error');
-      if (!overlay || !input) { reject(new Error('Passphrase UI not found')); return; }
-
-      title.textContent = action === 'save' ? 'Set Passphrase' : 'Enter Passphrase';
-      input.value = '';
-      if (errorEl) { errorEl.textContent = ''; errorEl.style.display = 'none'; }
-      overlay.style.display = 'flex';
-      input.focus();
-
-      function cleanup() {
-        overlay.style.display = 'none';
-        confirmBtn.removeEventListener('click', onConfirm);
-        cancelBtn.removeEventListener('click', onCancel);
-        input.removeEventListener('keydown', onKeydown);
-      }
-
-      function onConfirm() {
-        var val = input.value;
-        if (!val) {
-          if (errorEl) { errorEl.textContent = 'Passphrase cannot be empty'; errorEl.style.display = 'block'; }
-          return;
-        }
-        cleanup();
-        resolve(val);
-      }
-
-      function onCancel() { cleanup(); reject(new Error('Cancelled')); }
-      function onKeydown(e) { if (e.key === 'Enter') onConfirm(); if (e.key === 'Escape') onCancel(); }
-
-      confirmBtn.addEventListener('click', onConfirm);
-      cancelBtn.addEventListener('click', onCancel);
-      input.addEventListener('keydown', onKeydown);
-    });
+    return fetch('/api/config/keys', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ finnhub: null })
+    }).then(function() { keyConfigured = false; })
+      .catch(function() { keyConfigured = false; });
   }
 
   // ========== FORMATTING ==========
@@ -423,9 +334,9 @@
 
   // ========== FINNHUB API ==========
 
-  function fetchQuote(ticker, apiKey) {
+  function fetchQuote(ticker) {
     return new Promise(function(resolve, reject) {
-      var url = FINNHUB_BASE + '?symbol=' + encodeURIComponent(ticker) + '&token=' + encodeURIComponent(apiKey);
+      var url = FINNHUB_QUOTE_URL + '?symbol=' + encodeURIComponent(ticker);
       fetch(url)
         .then(function(res) {
           if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -442,15 +353,14 @@
     });
   }
 
-  function fetchCandles(ticker, apiKey, days, resolution) {
+  function fetchCandles(ticker, days, resolution) {
     var now = Math.floor(Date.now() / 1000);
     var from = now - (days * 24 * 60 * 60);
-    var url = FINNHUB_CANDLE_BASE +
+    var url = FINNHUB_CANDLE_URL +
       '?symbol=' + encodeURIComponent(ticker) +
       '&resolution=' + (resolution || 'D') +
       '&from=' + from +
-      '&to=' + now +
-      '&token=' + encodeURIComponent(apiKey);
+      '&to=' + now;
     return new Promise(function(resolve, reject) {
       fetch(url)
         .then(function(res) {
@@ -481,17 +391,11 @@
   }
 
   function ensureApiKey() {
-    if (cachedApiKey) return Promise.resolve(cachedApiKey);
-    if (hasStoredApiKey()) {
-      return promptForPassphrase('unlock')
-        .then(function(passphrase) { return decryptApiKey(passphrase); })
-        .catch(function(err) {
-          if (err.message === 'Cancelled') throw err;
-          setRefreshStatus('error-passphrase');
-          throw new Error('Wrong passphrase or corrupted key');
-        });
-    }
-    return Promise.reject(new Error('No API key configured'));
+    if (keyConfigured) return Promise.resolve(true);
+    return refreshKeyStatus().then(function(ok) {
+      if (!ok) throw new Error('No API key configured');
+      return true;
+    });
   }
 
   function refreshPrices() {
@@ -500,7 +404,7 @@
     var tickersToFetch = holdings.filter(function(h) { return h.ticker.length > 0; });
     if (tickersToFetch.length === 0) return Promise.resolve();
 
-    return ensureApiKey().then(function(apiKey) {
+    return ensureApiKey().then(function() {
       refreshing = true;
       var totalSteps = tickersToFetch.length * 2; // quote + candles per ticker
       var completedSteps = 0;
@@ -514,7 +418,7 @@
       tickersToFetch.forEach(function(holding) {
         chain = chain.then(function() {
           // Step 1: Fetch live quote
-          return fetchQuote(holding.ticker, apiKey)
+          return fetchQuote(holding.ticker)
             .then(function(result) {
               holding.currentPrice = result.price;
               holding.lastUpdated = new Date().toISOString();
@@ -532,7 +436,7 @@
           return delay(REFRESH_DELAY_MS);
         }).then(function() {
           // Step 2: Fetch daily candles (364 days)
-          return fetchCandles(holding.ticker, apiKey, 364, 'D')
+          return fetchCandles(holding.ticker, 364, 'D')
             .then(function(candles) {
               if (candles.length > 0) {
                 mergeCandles(holding.ticker, candles);
@@ -839,9 +743,9 @@
   function updateKeyStatus() {
     var statusEl = document.getElementById('api-key-status');
     if (!statusEl) return;
-    if (hasStoredApiKey()) {
-      statusEl.textContent = cachedApiKey ? 'Key saved & unlocked' : 'Key saved (locked)';
-      statusEl.className = 'api-key-status ' + (cachedApiKey ? 'unlocked' : 'locked');
+    if (keyConfigured) {
+      statusEl.textContent = 'Key saved';
+      statusEl.className = 'api-key-status unlocked';
     } else {
       statusEl.textContent = 'No API key saved';
       statusEl.className = 'api-key-status none';
@@ -877,13 +781,11 @@
           setRefreshStatus('error');
           return;
         }
-        promptForPassphrase('save').then(function(passphrase) {
-          return encryptApiKey(apiKey, passphrase);
-        }).then(function() {
+        setApiKey(apiKey).then(function() {
           apiKeyInput.value = '';
           updateKeyStatus();
           setRefreshStatus('key-saved');
-        }).catch(function() {});
+        }).catch(function() { setRefreshStatus('error'); });
       });
     }
 
@@ -891,9 +793,10 @@
     var clearKeyBtn = document.getElementById('btn-clear-api-key');
     if (clearKeyBtn) {
       clearKeyBtn.addEventListener('click', function() {
-        clearApiKey();
-        updateKeyStatus();
-        setRefreshStatus('key-cleared');
+        clearApiKey().then(function() {
+          updateKeyStatus();
+          setRefreshStatus('key-cleared');
+        });
       });
     }
 
@@ -909,6 +812,7 @@
 
     renderHoldings();
     updateKeyStatus();
+    refreshKeyStatus().then(updateKeyStatus);
     updateLastRefreshDisplay();
   }
 

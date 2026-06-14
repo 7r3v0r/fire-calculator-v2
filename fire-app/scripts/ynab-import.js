@@ -45,8 +45,9 @@
   var toastTimer = null;
 
   // ---- YNAB API constants ----
-  var YNAB_API_BASE = 'https://api.youneedabudget.com/v1';
-  var YNAB_TOKEN_KEY = 'ynab-api-token-saved';
+  // YNAB calls now go through the local server's caching proxy, which holds the
+  // Personal Access Token server-side and limits redundant pulls. Only the
+  // selected budget id is kept client-side (it is not a secret).
   var YNAB_BUDGET_KEY = 'ynab-api-budget-id';
 
   // ---- Toast notification ----
@@ -100,7 +101,9 @@
     // ---- Save ----
     document.getElementById('btn-save').addEventListener('click', function() {
       saveToStorage();
-      showToast('Saved ' + mappedData.length + ' transactions to browser storage.', 'success');
+      var online = window.StorageSync && window.StorageSync.isServerAvailable && window.StorageSync.isServerAvailable();
+      var where = online ? 'your local server (backed up to OneDrive)' : 'this browser (server offline)';
+      showToast('Saved ' + mappedData.length + ' transactions to ' + where + '.', 'success');
       var nextSteps = document.getElementById('ynab-next-steps');
       if (nextSteps) nextSteps.hidden = false;
     });
@@ -180,19 +183,16 @@
         var token = document.getElementById('ynab-api-token').value.trim();
         if (!token) { setApiStatus('Please enter your Personal Access Token.', 'err'); return; }
         setApiStatus('Connecting...');
-        fetch(YNAB_API_BASE + '/budgets', { headers: ynabHeaders(token) })
-          .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status + ' -- check your token.'); return r.json(); })
-          .then(function(json) {
-            localStorage.setItem(YNAB_TOKEN_KEY, token);
-            var budgets = json.data.budgets;
-            var sel = document.getElementById('ynab-api-budget');
-            sel.innerHTML = budgets.map(function(b) {
-              return '<option value="' + b.id + '">' + b.name + '</option>';
-            }).join('');
-            var savedId = localStorage.getItem(YNAB_BUDGET_KEY);
-            if (savedId) sel.value = savedId;
-            document.getElementById('ynab-api-import-row').hidden = false;
-            setApiStatus('Connected -- ' + budgets.length + ' budget' + (budgets.length !== 1 ? 's' : '') + ' found.', 'ok');
+        fetch('/api/config/keys', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ynab: token })
+        })
+          .then(function(r) { if (!r.ok) throw new Error('Could not save token'); return loadBudgets(); })
+          .then(function() {
+            // Token is now stored server-side; clear it from the input field.
+            var tokenInput = document.getElementById('ynab-api-token');
+            if (tokenInput) tokenInput.value = '';
           })
           .catch(function(err) { setApiStatus('Connection failed: ' + err.message, 'err'); });
       });
@@ -202,15 +202,14 @@
     var importBtn = document.getElementById('ynab-api-import');
     if (importBtn) {
       importBtn.addEventListener('click', function() {
-        var token = localStorage.getItem(YNAB_TOKEN_KEY);
-        if (!token) { setApiStatus('Please connect first.', 'err'); return; }
         var budgetId = document.getElementById('ynab-api-budget').value;
+        if (!budgetId) { setApiStatus('Please connect first.', 'err'); return; }
         var since = document.getElementById('ynab-api-since').value;
         localStorage.setItem(YNAB_BUDGET_KEY, budgetId);
-        var url = YNAB_API_BASE + '/budgets/' + budgetId + '/transactions';
-        if (since) url += '?since_date=' + since;
+        var url = '/api/ynab/transactions?budgetId=' + encodeURIComponent(budgetId);
+        if (since) url += '&since=' + encodeURIComponent(since);
         setApiStatus('Importing...');
-        fetch(url, { headers: ynabHeaders(token) })
+        fetch(url)
           .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
           .then(function(json) {
             var txns = json.data.transactions;
@@ -246,12 +245,11 @@
       });
     }
 
-    // ---- Restore saved YNAB API token ----
-    var tokenInput = document.getElementById('ynab-api-token');
-    if (tokenInput) {
-      var saved = localStorage.getItem(YNAB_TOKEN_KEY);
-      if (saved) tokenInput.value = saved;
-    }
+    // ---- If a YNAB token is already saved server-side, auto-load budgets ----
+    fetch('/api/config/keys/status')
+      .then(function(r) { return r.ok ? r.json() : {}; })
+      .then(function(s) { if (s && s.ynab) loadBudgets().catch(function() {}); })
+      .catch(function() {});
 
     // ---- Load saved data on page init ----
     loadFromStorage();
@@ -587,8 +585,23 @@
   }
 
   // ---- YNAB API helpers ----
-  function ynabHeaders(token) {
-    return { 'Authorization': 'Bearer ' + token };
+  function loadBudgets() {
+    return fetch('/api/ynab/budgets')
+      .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status + ' -- check your token.'); return r.json(); })
+      .then(function(json) {
+        var budgets = (json.data && json.data.budgets) || [];
+        var sel = document.getElementById('ynab-api-budget');
+        if (sel) {
+          sel.innerHTML = budgets.map(function(b) {
+            return '<option value="' + b.id + '">' + b.name + '</option>';
+          }).join('');
+          var savedId = localStorage.getItem(YNAB_BUDGET_KEY);
+          if (savedId) sel.value = savedId;
+        }
+        var importRow = document.getElementById('ynab-api-import-row');
+        if (importRow) importRow.hidden = false;
+        setApiStatus('Connected -- ' + budgets.length + ' budget' + (budgets.length !== 1 ? 's' : '') + ' found.', 'ok');
+      });
   }
 
   function setApiStatus(msg, cls) {

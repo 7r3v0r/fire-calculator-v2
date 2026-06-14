@@ -4,14 +4,32 @@
       "Bash(python scrape_numbeo.py)",
       "Bash(python3 scrape_numbeo.py)",
       "Bash(ls -lh \"/home/trevor/Documents/ClaudeCode/Finance HTML App\"/col-index*.json)",
-      "/permissions add-edit \"fire-app/**\"",
-      "/permissions add-bash \"fire-app/**\"",
+      "Edit(fire-app/**)",
       "Bash(find /home/trevor/Documents/ClaudeCode -type f -iname *federal* -o -iname *state*tax* -o -iname *state*)",
       "Bash(find /home/trevor/Documents/ClaudeCode -type f ! -path */.*)",
       "Bash(where node:*)",
       "Bash(where npx:*)",
-      "Bash(where powershell:*)"
-    ]
+      "Bash(where powershell:*)",
+      "Bash(gh repo:*)",
+      "Bash(where gh:*)",
+      "Read(//c/Program Files/**)",
+      "Read(//c/Program Files \\(x86\\)/**)",
+      "Bash(winget install:*)",
+      "Bash(export PATH=\"$PATH:/c/Program Files/GitHub CLI\")",
+      "Bash(gh auth:*)",
+      "mcp__Claude_Preview__preview_start",
+      "Bash(powershell.exe -Command \"Get-Process powershell -ErrorAction SilentlyContinue | Where-Object { $_Id -ne $PID } | Stop-Process -Force -ErrorAction SilentlyContinue\")",
+      "Bash(powershell.exe -Command \"Get-NetTCPConnection -LocalPort 8000 -ErrorAction SilentlyContinue | Select-Object OwningProcess,State\")",
+      "Bash(powershell.exe -Command \"Stop-Process -Id \\(Get-NetTCPConnection -LocalPort 9000 -ErrorAction SilentlyContinue\\).OwningProcess -Force -ErrorAction SilentlyContinue\")",
+      "Bash(powershell.exe -Command \"Get-NetTCPConnection -LocalPort 9090 -ErrorAction SilentlyContinue | Select-Object OwningProcess\")",
+      "Bash(powershell.exe -Command \"Stop-Process -Id \\(Get-NetTCPConnection -LocalPort 9090 -ErrorAction SilentlyContinue\\).OwningProcess -Force -ErrorAction SilentlyContinue\")",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:9090/fire-app/modules/income-expenses.html)",
+      "Bash(gh pr:*)",
+      "Bash(kill 115653)",
+      "Bash(netstat -ano)",
+      "Bash(taskkill //PID 62872 //F)"
+    ],
+    "defaultMode": "auto"
   },
   "outputStyle": "default"
 }

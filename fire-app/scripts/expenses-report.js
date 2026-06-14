@@ -3,7 +3,9 @@
   var CATEGORIES_KEY = 'ynab-expense-categories';
   var FILTERS_KEY = 'expense-report-filters';
   var CATEGORY_OPTIONS = ['Expense', 'Income', 'Debt Payment', 'Asset Purchase'];
-  var COLORS = d3.schemeTableau10;
+  // Populated in init() from d3.schemeTableau10. Kept off the top level so a missing/late
+  // d3 can't throw here and abort the IIFE before window.FireExpensesReport is assigned.
+  var COLORS = [];
   var MARGIN = { top: 20, right: 40, bottom: 40, left: 60 };
 
   // State
@@ -30,6 +32,26 @@
 
   // ---- Init ----
   function init() {
+    // Every chart here is drawn with d3. If it failed to load (offline, blocked CDN, etc.),
+    // show a visible message instead of silently leaving the dashboard hidden.
+    if (typeof d3 === 'undefined') {
+      console.error('[ExpensesReport] d3 is not loaded — charts cannot render.');
+      var es = document.getElementById('empty-state');
+      if (es) {
+        es.hidden = false;
+        es.innerHTML = '<div class="empty-state">' +
+          '<div class="empty-state-icon">⚠️</div>' +
+          '<h2>Charts unavailable</h2>' +
+          '<p>The charting library (d3) failed to load, so spending charts can\'t be drawn. ' +
+          'If you\'re offline or using a content blocker, that can prevent it from loading.</p>' +
+          '</div>';
+      }
+      var dash = document.getElementById('dashboard');
+      if (dash) dash.hidden = true;
+      return;
+    }
+    COLORS = d3.schemeTableau10;
+
     allTransactions = loadTransactions();
     if (allTransactions.length === 0) {
       document.getElementById('empty-state').hidden = false;
