@@ -692,28 +692,11 @@
   box-shadow: var(--shadow-card);
 }
 
-.ynab-upload-section > summary {
+.ynab-upload-section > h2 {
+  margin: 0;
   padding: 16px 24px;
   font-size: 1rem;
   font-weight: 700;
-  cursor: pointer;
-  user-select: none;
-  list-style: none;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.ynab-upload-section > summary::-webkit-details-marker { display: none; }
-
-.ynab-upload-section > summary::before {
-  content: '\25B6';
-  font-size: 0.7rem;
-  transition: transform 0.2s ease;
-}
-
-.ynab-upload-section[open] > summary::before {
-  transform: rotate(90deg);
 }
 
 .ynab-upload-section .upload-content {
