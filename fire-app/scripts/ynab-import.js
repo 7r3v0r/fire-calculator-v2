@@ -260,6 +260,11 @@
   // ---- localStorage helpers ----
   function saveToStorage() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(mappedData)); } catch (e) {}
+    // Keep the charts view in sync if it's currently visible.
+    var cv = document.getElementById('ex-view-charts');
+    if (cv && !cv.hidden && window.FireExpensesReport && window.FireExpensesReport.refresh) {
+      try { window.FireExpensesReport.refresh(); } catch (e) {}
+    }
   }
 
   function loadFromStorage() {
