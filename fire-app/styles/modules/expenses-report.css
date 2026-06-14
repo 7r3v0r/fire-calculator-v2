@@ -137,6 +137,43 @@
   border-color: #d97706;
 }
 
+/* Expenses sub-tab navigation (Charts | Import Data) */
+.ex-subtab-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.ex-subtab-btn {
+  padding: 9px 20px;
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ex-subtab-btn:hover {
+  border-color: var(--accent-amber);
+  color: var(--text-primary);
+  background: rgba(245, 158, 11, 0.05);
+}
+
+.ex-subtab-btn.active {
+  background: var(--accent-amber);
+  color: #fff;
+  border-color: var(--accent-amber);
+  box-shadow: 0 2px 6px rgba(245, 158, 11, 0.3);
+}
+
+#empty-import-btn {
+  margin-top: 16px;
+}
+
 .chart-type-icon { font-size: 0.9rem; }
 
 .filter-bar-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
