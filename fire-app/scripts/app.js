@@ -64,10 +64,11 @@
       js: ['scripts/my-dtfo.js'],
       init: function() { if (window.FireMyDTFO) window.FireMyDTFO.init(); }
     },
+    // DEPRECATED — superseded by the Portfolio Tracker ('assets'). Kept on disk, no nav button.
     'my-assets': {
-      html: 'modules/my-assets.html',
-      css: 'styles/modules/my-assets.css',
-      js: ['scripts/my-assets.js'],
+      html: 'modules/DEPRECATED_my-assets.html',
+      css: 'styles/modules/DEPRECATED_my-assets.css',
+      js: ['scripts/DEPRECATED_my-assets.js'],
       init: function() { if (window.FireMyAssets) window.FireMyAssets.init(); }
     }
   };
