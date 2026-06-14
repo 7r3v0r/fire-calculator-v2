@@ -90,6 +90,12 @@
     selectedTypes = new Set(uniqueValues(allTransactions, 'expenseType'));
     selectedGroups = new Set(uniqueValues(allTransactions, 'expenseGroup'));
     selectedVendors = new Set();
+    // Reset scalar view state too, so refresh() is idempotent even with no cached
+    // filters; loadFilters() then restores any cached values over these defaults.
+    timeWindow = 'all';
+    endMonth = '';
+    chartType = 'area';
+    chartMode = 'actual';
     loadFilters();
 
     // Set month picker range from data
