@@ -188,6 +188,9 @@
       var hashPage = window.location.hash.replace('#', '');
       var hashBtn = document.querySelector('.nav-btn[data-page="' + hashPage + '"]');
       if (hashBtn) hashBtn.click();
+    } else {
+      // Load the default module (My DTFO)
+      loadModule('my-dtfo');
     }
 
     initTabs();

@@ -33,7 +33,7 @@ Write-Host "  Press Ctrl+C or close this window to stop." -ForegroundColor DarkG
 Write-Host ""
 
 # Open browser
-Start-Process "${prefix}loading.html"
+Start-Process "${prefix}index.html"
 
 # MIME types
 $mimeTypes = @{

@@ -59,41 +59,29 @@
 
     <!-- NAVIGATION SIDEBAR -->
     <nav class="app-nav">
-      <button class="nav-btn active" data-page="sandbox">
-        <span class="nav-icon">🎮</span>
-        <span class="nav-label">FIRE Sandbox</span>
-      </button>
-      <button class="nav-btn" data-page="income">
-        <span class="nav-icon">💰</span>
-        <span class="nav-label">Income & Expenses</span>
-      </button>
-      <button class="nav-btn" data-page="expenses">
-        <span class="nav-icon">📂</span>
-        <span class="nav-label">YNAB Import</span>
-      </button>
-      <button class="nav-btn" data-page="assets">
-        <span class="nav-icon">📈</span>
-        <span class="nav-label">Assets</span>
-      </button>
-      <button class="nav-btn" data-page="liabilities">
-        <span class="nav-icon">💳</span>
-        <span class="nav-label">Liabilities</span>
-      </button>
-      <button class="nav-btn" data-page="retirement">
-        <span class="nav-icon">🏗️</span>
-        <span class="nav-label">Retirement Builder</span>
+      <button class="nav-btn active" data-page="my-dtfo">
+        <span class="nav-icon">🔥</span>
+        <span class="nav-label">My DTFO</span>
       </button>
       <button class="nav-btn" data-page="roth-ladder">
         <span class="nav-icon">🪜</span>
         <span class="nav-label">Roth Ladder</span>
       </button>
-      <button class="nav-btn" data-page="my-dtfo">
-        <span class="nav-icon">🔥</span>
-        <span class="nav-label">My DTFO</span>
+      <button class="nav-btn" data-page="income">
+        <span class="nav-icon">💰</span>
+        <span class="nav-label">Income</span>
+      </button>
+      <button class="nav-btn" data-page="expenses">
+        <span class="nav-icon">📂</span>
+        <span class="nav-label">Expenses</span>
       </button>
       <button class="nav-btn" data-page="my-assets">
         <span class="nav-icon">🏦</span>
-        <span class="nav-label">My Assets</span>
+        <span class="nav-label">Assets</span>
+      </button>
+      <button class="nav-btn" data-page="liabilities">
+        <span class="nav-icon">💳</span>
+        <span class="nav-label">Liabilities</span>
       </button>
     </nav>
 
@@ -124,7 +112,7 @@
       </div>
 
       <!-- ==================== PAGE: FIRE SANDBOX ==================== -->
-      <div class="page active" id="page-sandbox">
+      <div class="page" id="page-sandbox">
 
         <!-- ONBOARDING BANNER (shown once to new users) -->
         <div class="onboarding-banner" id="onboarding-banner" hidden>
@@ -579,7 +567,7 @@
       </div>
 
       <!-- PAGE: MY DTFO (dynamic module) -->
-      <div class="page" id="page-my-dtfo">
+      <div class="page active" id="page-my-dtfo">
         <div class="module-loading"><div class="module-spinner"></div><p>Loading...</p></div>
       </div>
 
