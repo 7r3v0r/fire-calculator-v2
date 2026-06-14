@@ -50,7 +50,7 @@
           'If you\'re offline or using a content blocker, that can prevent it from loading.</p>' +
           '</div>';
       }
-      var dash = document.getElementById('dashboard');
+      var dash = document.getElementById('ex-dashboard');
       if (dash) dash.hidden = true;
       return;
     }
@@ -70,11 +70,11 @@
     allTransactions = loadTransactions();
     if (allTransactions.length === 0) {
       document.getElementById('empty-state').hidden = false;
-      document.getElementById('dashboard').hidden = true;
+      document.getElementById('ex-dashboard').hidden = true;
       return;
     }
     document.getElementById('empty-state').hidden = true;
-    document.getElementById('dashboard').hidden = false;
+    document.getElementById('ex-dashboard').hidden = false;
 
     // Load category classifications from ynab-import
     try { categoryMap = JSON.parse(localStorage.getItem(CATEGORIES_KEY)) || {}; } catch (e) { categoryMap = {}; }
