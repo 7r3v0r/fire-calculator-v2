@@ -6,107 +6,282 @@
   </div>
 </div>
 
-<!-- YNAB Upload Section (collapsible) -->
-<details class="ynab-upload-section">
-  <summary>Upload YNAB Data</summary>
-  <div class="upload-content">
-    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;">
+<!-- Sub-tab navigation: Charts (default) | Import Data -->
+<div class="ex-subtab-bar" id="ex-subtab-bar">
+  <button class="ex-subtab-btn active" data-view="charts">📊 Charts</button>
+  <button class="ex-subtab-btn" data-view="import">📥 Import Data</button>
+</div>
+
+<!-- ===== CHARTS VIEW (default) ===== -->
+<div id="ex-view-charts">
+  <!-- (existing #empty-state then #dashboard live here) -->
+
+  <!-- Empty state (shown when no data) -->
+  <div class="card" id="empty-state" hidden>
+    <div class="empty-state">
+      <div class="empty-state-icon">📊</div>
+      <h2>No expense data yet</h2>
+      <p>Upload your transactions to see spending insights and trends.</p>
+      <button class="btn-primary" id="empty-import-btn">Import transactions</button>
+    </div>
+  </div>
+
+  <!-- Dashboard (shown when data exists) -->
+  <div id="dashboard" hidden>
+
+    <!-- KPI cards -->
+    <div class="kpi-grid" id="kpi-grid"></div>
+
+    <!-- Main chart card -->
+    <div class="card">
+
+      <!-- Chart type selector -->
+      <div class="chart-type-bar" id="chart-type-toggle">
+        <span class="chart-type-label">View</span>
+        <button class="chart-type-btn active" data-chart="area">
+          <span class="chart-type-icon">📈</span> Area
+        </button>
+        <button class="chart-type-btn" data-chart="treemap">
+          <span class="chart-type-icon">🟩</span> Treemap
+        </button>
+        <button class="chart-type-btn" data-chart="waterfall">
+          <span class="chart-type-icon">📊</span> Waterfall
+        </button>
+        <button class="chart-type-btn" data-chart="scatter">
+          <span class="chart-type-icon">🔵</span> Scatter
+        </button>
+        <button class="chart-type-btn" data-chart="heatmap">
+          <span class="chart-type-icon">🟧</span> Heatmap
+        </button>
+      </div>
+
+      <!-- Vendor search (always visible) -->
+      <div class="filter-vendor-row">
+        <label class="filter-vendor-label">Vendor Search</label>
+        <input type="text" class="filter-vendor-input" id="vendor-search" placeholder="Type to search vendors..." autocomplete="off">
+        <div class="filter-vendor-results" id="vendor-results" hidden></div>
+        <div class="filter-vendor-tags" id="vendor-tags"></div>
+      </div>
+
+      <!-- Category filter panel (collapsible, above chart) -->
+      <div class="filter-panel collapsed" id="filter-panel">
+        <div class="filter-panel-header" id="filter-panel-toggle">
+          <span>Filters</span>
+          <span class="filter-panel-arrow">&#9660;</span>
+        </div>
+        <div class="filter-panel-body filter-panel-4col">
+          <div class="filter-column">
+            <div class="filter-column-header">
+              <span class="filter-column-title">Category</span>
+              <div class="filter-column-actions">
+                <button class="filter-action" id="cat-select-all">Select All</button>
+                <button class="filter-action" id="cat-clear-all">Clear All</button>
+              </div>
+            </div>
+            <div id="cat-filters"></div>
+          </div>
+          <div class="filter-column">
+            <div class="filter-column-header">
+              <span class="filter-column-title">Account</span>
+              <div class="filter-column-actions">
+                <button class="filter-action" id="acct-select-all">Select All</button>
+                <button class="filter-action" id="acct-clear-all">Clear All</button>
+              </div>
+            </div>
+            <div id="acct-filters"></div>
+          </div>
+          <div class="filter-column">
+            <div class="filter-column-header">
+              <span class="filter-column-title">Expense Type</span>
+              <div class="filter-column-actions">
+                <button class="filter-action" id="type-select-all">Select All</button>
+                <button class="filter-action" id="type-clear-all">Clear All</button>
+              </div>
+            </div>
+            <div id="type-filters"></div>
+          </div>
+          <div class="filter-column">
+            <div class="filter-column-header">
+              <span class="filter-column-title">Expense Group</span>
+              <div class="filter-column-actions">
+                <button class="filter-action" id="group-select-all">Select All</button>
+                <button class="filter-action" id="group-clear-all">Clear All</button>
+              </div>
+            </div>
+            <div id="group-filters"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter bar -->
+      <div class="filter-bar">
+        <div class="filter-bar-left">
+          <div class="filter-pills" id="time-pills">
+            <button class="btn" data-window="1m">1M</button>
+            <button class="btn" data-window="3m">3M</button>
+            <button class="btn" data-window="6m">6M</button>
+            <button class="btn" data-window="1y">1Y</button>
+            <button class="btn active" data-window="all">All</button>
+          </div>
+          <div class="month-picker">
+            <label class="month-picker-label">Ending</label>
+            <input type="month" class="month-picker-input" id="start-month">
+          </div>
+        </div>
+        <div class="chart-toggle" id="chart-toggle">
+          <button class="btn active" data-mode="actual">Actual $</button>
+          <button class="btn" data-mode="stacked">Stacked %</button>
+        </div>
+      </div>
+
+      <!-- Chart + sidebar -->
+      <div class="chart-layout">
+        <div class="chart-container" id="chart-container"></div>
+        <div class="category-sidebar">
+          <div class="category-sidebar-header">Avg Monthly Spend</div>
+          <div id="category-list"></div>
+        </div>
+      </div>
+
+      <!-- Click hint -->
+      <div class="chart-click-hint" id="chart-click-hint">Click a category area to drill into that group, or click a month label to see all transactions</div>
+    </div>
+
+    <!-- Drilldown table (shown on chart click) -->
+    <div class="card drilldown-card" id="drilldown-card" hidden>
+      <div class="drilldown-header">
+        <h2 id="drilldown-title">Transactions</h2>
+        <button class="btn-secondary" id="drilldown-close">Close</button>
+      </div>
+      <div class="ynab-table-wrap">
+        <table class="ynab-table" id="drilldown-table">
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="date">Date &#8645;</th>
+              <th class="sortable" data-sort="vendor">Vendor &#8645;</th>
+              <th class="sortable" data-sort="account">Account &#8645;</th>
+              <th class="sortable" data-sort="expenseType">Expense Type &#8645;</th>
+              <th class="sortable" data-sort="expenseGroup">Expense Group &#8645;</th>
+              <th class="sortable text-right" data-sort="amount">Amount &#8645;</th>
+            </tr>
+          </thead>
+          <tbody id="drilldown-body"></tbody>
+        </table>
+      </div>
+      <div class="drilldown-summary" id="drilldown-summary"></div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ===== IMPORT DATA VIEW ===== -->
+<div id="ex-view-import" hidden>
+  <!-- (upload block, API card, #budget-by-group, #ynab-next-steps live here, in that order) -->
+
+  <!-- YNAB Upload Section -->
+  <div class="ynab-upload-section">
+    <h2>Upload YNAB Data</h2>
+    <div class="upload-content">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;">
+        <div>
+          <p style="color:var(--text-secondary);font-size:0.9rem;">Upload your YNAB transaction export or a manually filled template to organize spending.</p>
+        </div>
+        <button class="btn-secondary btn-template" id="btn-download-template">Download Template</button>
+      </div>
+
+      <h2>Upload Transactions</h2>
+      <div class="drop-zone" id="ynab-drop-zone">
+        <div class="drop-zone-content">
+          <div class="drop-zone-icon">📁</div>
+          <p>Drop your YNAB or template CSV here</p>
+          <p class="helper-text">or click to browse (.csv)</p>
+        </div>
+        <input type="file" id="ynab-file-input" accept=".csv" hidden>
+      </div>
+      <div class="import-note">
+        <strong>How uploads work:</strong> Your transactions are saved to a local server on your computer and backed up to your OneDrive folder. Uploading a new file will <strong>append</strong> new transactions to your existing data. If the new file contains dates that already exist, all transactions for those dates will be <strong>replaced</strong> by the new file's data.
+      </div>
+
+      <!-- Summary bar (hidden until upload) -->
+      <div class="ynab-summary" id="ynab-summary" hidden>
+        <div class="ynab-summary-stats" id="ynab-summary-stats"></div>
+        <div class="ynab-summary-actions">
+          <button class="btn-secondary btn-save" id="btn-save">Save</button>
+          <button class="btn-secondary btn-delete" id="btn-delete">Delete</button>
+        </div>
+      </div>
+
+      <!-- Transaction table (hidden until upload) -->
+      <div class="ynab-table-wrap" id="ynab-table-wrap" hidden>
+        <table class="ynab-table" id="ynab-table">
+          <thead id="ynab-table-head"></thead>
+          <tbody id="ynab-table-body"></tbody>
+        </table>
+      </div>
+
+      <!-- Categorization section (hidden until data exists) -->
+      <div class="categorize-card" id="categorize-card" hidden>
+        <h2>Categorize Expense Types</h2>
+        <p class="categorize-subtitle">Classify each expense type so reports can separate spending from debt payments and asset purchases.</p>
+        <div class="categorize-grid" id="categorize-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- YNAB API connection form -->
+  <div class="card">
+    <details class="ynab-api-details" id="ynab-api-details">
+      <summary>Connect via YNAB API <span style="font-size:0.72rem;font-weight:400;margin-left:6px;">(optional — import directly without exporting a file)</span></summary>
+      <div class="api-form-row">
+        <div class="api-form-group">
+          <label for="er-ynab-api-token">Personal Access Token</label>
+          <input type="password" id="er-ynab-api-token" class="api-input" placeholder="Paste token here...">
+        </div>
+        <div class="api-form-group" style="align-self:flex-end;">
+          <button class="btn-primary" id="er-ynab-api-connect">Connect</button>
+        </div>
+      </div>
+      <div class="api-status" id="er-ynab-api-status">
+        Generate a token at <a href="https://app.youneedabudget.com/settings/developer" target="_blank" rel="noopener" style="color:var(--accent-amber);">app.youneedabudget.com &rarr; Account Settings &rarr; Developer Settings</a>
+      </div>
+      <div class="api-form-row" id="er-ynab-api-import-row" hidden>
+        <div class="api-form-group">
+          <label for="er-ynab-api-budget">Budget</label>
+          <select id="er-ynab-api-budget" class="api-input api-select"></select>
+        </div>
+        <div class="api-form-group">
+          <label for="er-ynab-api-since">Import transactions since</label>
+          <input type="date" id="er-ynab-api-since" class="api-input">
+        </div>
+        <div class="api-form-group" style="align-self:flex-end;">
+          <button class="btn-primary" id="er-ynab-api-import">Import Transactions</button>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <!-- Budget by category group grid -->
+  <div class="categorize-card" id="budget-by-group" hidden>
+    <h2>Monthly Budget by Category Group</h2>
+    <p class="categorize-subtitle">Set a monthly budget for each spending group. These appear in My DTFO's Expected vs Actual table.</p>
+    <div class="categorize-grid" id="er-budget-grid"></div>
+  </div>
+
+  <!-- Next steps banner -->
+  <div class="card" id="ynab-next-steps" hidden>
+    <div class="next-steps-banner">
+      <span>&#10003;</span>
       <div>
-        <p style="color:var(--text-secondary);font-size:0.9rem;">Upload your YNAB transaction export or a manually filled template to organize spending.</p>
+        <strong>Transactions saved!</strong> Next: open
+        <button class="nav-link-btn" onclick="document.querySelector('.nav-btn[data-page=&quot;my-dtfo&quot;]').click()">My DTFO Dashboard</button>
+        to pull your YNAB spending into your budget automatically — or go to the
+        <button class="nav-link-btn" onclick="document.querySelector('.nav-btn[data-page=&quot;retirement&quot;]').click()">Retirement Builder</button>
+        to see updated projections.
       </div>
-      <button class="btn-secondary btn-template" id="btn-download-template">Download Template</button>
-    </div>
-
-    <h2>Upload Transactions</h2>
-    <div class="drop-zone" id="ynab-drop-zone">
-      <div class="drop-zone-content">
-        <div class="drop-zone-icon">📁</div>
-        <p>Drop your YNAB or template CSV here</p>
-        <p class="helper-text">or click to browse (.csv)</p>
-      </div>
-      <input type="file" id="ynab-file-input" accept=".csv" hidden>
-    </div>
-    <div class="import-note">
-      <strong>How uploads work:</strong> Your transactions are saved to a local server on your computer and backed up to your OneDrive folder. Uploading a new file will <strong>append</strong> new transactions to your existing data. If the new file contains dates that already exist, all transactions for those dates will be <strong>replaced</strong> by the new file's data.
-    </div>
-
-    <!-- Summary bar (hidden until upload) -->
-    <div class="ynab-summary" id="ynab-summary" hidden>
-      <div class="ynab-summary-stats" id="ynab-summary-stats"></div>
-      <div class="ynab-summary-actions">
-        <button class="btn-secondary btn-save" id="btn-save">Save</button>
-        <button class="btn-secondary btn-delete" id="btn-delete">Delete</button>
-      </div>
-    </div>
-
-    <!-- Transaction table (hidden until upload) -->
-    <div class="ynab-table-wrap" id="ynab-table-wrap" hidden>
-      <table class="ynab-table" id="ynab-table">
-        <thead id="ynab-table-head"></thead>
-        <tbody id="ynab-table-body"></tbody>
-      </table>
-    </div>
-
-    <!-- Categorization section (hidden until data exists) -->
-    <div class="categorize-card" id="categorize-card" hidden>
-      <h2>Categorize Expense Types</h2>
-      <p class="categorize-subtitle">Classify each expense type so reports can separate spending from debt payments and asset purchases.</p>
-      <div class="categorize-grid" id="categorize-grid"></div>
     </div>
   </div>
-</details>
 
-<!-- YNAB API connection form -->
-<div class="card">
-  <details class="ynab-api-details" id="ynab-api-details">
-    <summary>Connect via YNAB API <span style="font-size:0.72rem;font-weight:400;margin-left:6px;">(optional — import directly without exporting a file)</span></summary>
-    <div class="api-form-row">
-      <div class="api-form-group">
-        <label for="er-ynab-api-token">Personal Access Token</label>
-        <input type="password" id="er-ynab-api-token" class="api-input" placeholder="Paste token here...">
-      </div>
-      <div class="api-form-group" style="align-self:flex-end;">
-        <button class="btn-primary" id="er-ynab-api-connect">Connect</button>
-      </div>
-    </div>
-    <div class="api-status" id="er-ynab-api-status">
-      Generate a token at <a href="https://app.youneedabudget.com/settings/developer" target="_blank" rel="noopener" style="color:var(--accent-amber);">app.youneedabudget.com &rarr; Account Settings &rarr; Developer Settings</a>
-    </div>
-    <div class="api-form-row" id="er-ynab-api-import-row" hidden>
-      <div class="api-form-group">
-        <label for="er-ynab-api-budget">Budget</label>
-        <select id="er-ynab-api-budget" class="api-input api-select"></select>
-      </div>
-      <div class="api-form-group">
-        <label for="er-ynab-api-since">Import transactions since</label>
-        <input type="date" id="er-ynab-api-since" class="api-input">
-      </div>
-      <div class="api-form-group" style="align-self:flex-end;">
-        <button class="btn-primary" id="er-ynab-api-import">Import Transactions</button>
-      </div>
-    </div>
-  </details>
-</div>
-
-<!-- Budget by category group grid -->
-<div class="categorize-card" id="budget-by-group" hidden>
-  <h2>Monthly Budget by Category Group</h2>
-  <p class="categorize-subtitle">Set a monthly budget for each spending group. These appear in My DTFO's Expected vs Actual table.</p>
-  <div class="categorize-grid" id="er-budget-grid"></div>
-</div>
-
-<!-- Next steps banner -->
-<div class="card" id="ynab-next-steps" hidden>
-  <div class="next-steps-banner">
-    <span>&#10003;</span>
-    <div>
-      <strong>Transactions saved!</strong> Next: open
-      <button class="nav-link-btn" onclick="document.querySelector('.nav-btn[data-page=&quot;my-dtfo&quot;]').click()">My DTFO Dashboard</button>
-      to pull your YNAB spending into your budget automatically — or go to the
-      <button class="nav-link-btn" onclick="document.querySelector('.nav-btn[data-page=&quot;retirement&quot;]').click()">Retirement Builder</button>
-      to see updated projections.
-    </div>
-  </div>
 </div>
 
 <!-- Delete modal -->
@@ -144,162 +319,6 @@
 
 <!-- Toast notification -->
 <div class="toast" id="toast"></div>
-
-<!-- Empty state (shown when no data) -->
-<div class="card" id="empty-state" hidden>
-  <div class="empty-state">
-    <div class="empty-state-icon">📊</div>
-    <h2>No expense data yet</h2>
-    <p>Upload your transactions to see spending insights and trends.</p>
-  </div>
-</div>
-
-<!-- Dashboard (shown when data exists) -->
-<div id="dashboard" hidden>
-
-  <!-- KPI cards -->
-  <div class="kpi-grid" id="kpi-grid"></div>
-
-  <!-- Main chart card -->
-  <div class="card">
-
-    <!-- Chart type selector -->
-    <div class="chart-type-bar" id="chart-type-toggle">
-      <span class="chart-type-label">View</span>
-      <button class="chart-type-btn active" data-chart="area">
-        <span class="chart-type-icon">📈</span> Area
-      </button>
-      <button class="chart-type-btn" data-chart="treemap">
-        <span class="chart-type-icon">🟩</span> Treemap
-      </button>
-      <button class="chart-type-btn" data-chart="waterfall">
-        <span class="chart-type-icon">📊</span> Waterfall
-      </button>
-      <button class="chart-type-btn" data-chart="scatter">
-        <span class="chart-type-icon">🔵</span> Scatter
-      </button>
-      <button class="chart-type-btn" data-chart="heatmap">
-        <span class="chart-type-icon">🟧</span> Heatmap
-      </button>
-    </div>
-
-    <!-- Vendor search (always visible) -->
-    <div class="filter-vendor-row">
-      <label class="filter-vendor-label">Vendor Search</label>
-      <input type="text" class="filter-vendor-input" id="vendor-search" placeholder="Type to search vendors..." autocomplete="off">
-      <div class="filter-vendor-results" id="vendor-results" hidden></div>
-      <div class="filter-vendor-tags" id="vendor-tags"></div>
-    </div>
-
-    <!-- Category filter panel (collapsible, above chart) -->
-    <div class="filter-panel collapsed" id="filter-panel">
-      <div class="filter-panel-header" id="filter-panel-toggle">
-        <span>Filters</span>
-        <span class="filter-panel-arrow">&#9660;</span>
-      </div>
-      <div class="filter-panel-body filter-panel-4col">
-        <div class="filter-column">
-          <div class="filter-column-header">
-            <span class="filter-column-title">Category</span>
-            <div class="filter-column-actions">
-              <button class="filter-action" id="cat-select-all">Select All</button>
-              <button class="filter-action" id="cat-clear-all">Clear All</button>
-            </div>
-          </div>
-          <div id="cat-filters"></div>
-        </div>
-        <div class="filter-column">
-          <div class="filter-column-header">
-            <span class="filter-column-title">Account</span>
-            <div class="filter-column-actions">
-              <button class="filter-action" id="acct-select-all">Select All</button>
-              <button class="filter-action" id="acct-clear-all">Clear All</button>
-            </div>
-          </div>
-          <div id="acct-filters"></div>
-        </div>
-        <div class="filter-column">
-          <div class="filter-column-header">
-            <span class="filter-column-title">Expense Type</span>
-            <div class="filter-column-actions">
-              <button class="filter-action" id="type-select-all">Select All</button>
-              <button class="filter-action" id="type-clear-all">Clear All</button>
-            </div>
-          </div>
-          <div id="type-filters"></div>
-        </div>
-        <div class="filter-column">
-          <div class="filter-column-header">
-            <span class="filter-column-title">Expense Group</span>
-            <div class="filter-column-actions">
-              <button class="filter-action" id="group-select-all">Select All</button>
-              <button class="filter-action" id="group-clear-all">Clear All</button>
-            </div>
-          </div>
-          <div id="group-filters"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Filter bar -->
-    <div class="filter-bar">
-      <div class="filter-bar-left">
-        <div class="filter-pills" id="time-pills">
-          <button class="btn" data-window="1m">1M</button>
-          <button class="btn" data-window="3m">3M</button>
-          <button class="btn" data-window="6m">6M</button>
-          <button class="btn" data-window="1y">1Y</button>
-          <button class="btn active" data-window="all">All</button>
-        </div>
-        <div class="month-picker">
-          <label class="month-picker-label">Ending</label>
-          <input type="month" class="month-picker-input" id="start-month">
-        </div>
-      </div>
-      <div class="chart-toggle" id="chart-toggle">
-        <button class="btn active" data-mode="actual">Actual $</button>
-        <button class="btn" data-mode="stacked">Stacked %</button>
-      </div>
-    </div>
-
-    <!-- Chart + sidebar -->
-    <div class="chart-layout">
-      <div class="chart-container" id="chart-container"></div>
-      <div class="category-sidebar">
-        <div class="category-sidebar-header">Avg Monthly Spend</div>
-        <div id="category-list"></div>
-      </div>
-    </div>
-
-    <!-- Click hint -->
-    <div class="chart-click-hint" id="chart-click-hint">Click a category area to drill into that group, or click a month label to see all transactions</div>
-  </div>
-
-  <!-- Drilldown table (shown on chart click) -->
-  <div class="card drilldown-card" id="drilldown-card" hidden>
-    <div class="drilldown-header">
-      <h2 id="drilldown-title">Transactions</h2>
-      <button class="btn-secondary" id="drilldown-close">Close</button>
-    </div>
-    <div class="ynab-table-wrap">
-      <table class="ynab-table" id="drilldown-table">
-        <thead>
-          <tr>
-            <th class="sortable" data-sort="date">Date &#8645;</th>
-            <th class="sortable" data-sort="vendor">Vendor &#8645;</th>
-            <th class="sortable" data-sort="account">Account &#8645;</th>
-            <th class="sortable" data-sort="expenseType">Expense Type &#8645;</th>
-            <th class="sortable" data-sort="expenseGroup">Expense Group &#8645;</th>
-            <th class="sortable text-right" data-sort="amount">Amount &#8645;</th>
-          </tr>
-        </thead>
-        <tbody id="drilldown-body"></tbody>
-      </table>
-    </div>
-    <div class="drilldown-summary" id="drilldown-summary"></div>
-  </div>
-
-</div>
 
 <!-- Tooltip -->
 <div class="chart-tooltip" id="tooltip"></div>
