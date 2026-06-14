@@ -30,10 +30,14 @@
   var lastWaterfallCurrent = null;
   var lastWaterfallPrior = null;
 
-  // ---- Init ----
+  // ---- Init (one-time wiring) ----
   function init() {
-    // Every chart here is drawn with d3. If it failed to load (offline, blocked CDN, etc.),
-    // show a visible message instead of silently leaving the dashboard hidden.
+    wireSubTabs();
+    var importBtn = document.getElementById('empty-import-btn');
+    if (importBtn) importBtn.addEventListener('click', function() { showView('import'); });
+
+    // Charts are drawn with d3. If it failed to load, show a message in the charts
+    // view but keep the sub-tabs working so the Import view stays reachable.
     if (typeof d3 === 'undefined') {
       console.error('[ExpensesReport] d3 is not loaded — charts cannot render.');
       var es = document.getElementById('empty-state');
@@ -52,6 +56,17 @@
     }
     COLORS = d3.schemeTableau10;
 
+    setupEventListeners();
+    window.addEventListener('resize', debounce(function() {
+      if (allTransactions.length) render();
+    }, 250));
+
+    refresh();
+  }
+
+  // ---- Refresh (idempotent; re-reads storage and renders) ----
+  function refresh() {
+    if (typeof d3 === 'undefined') return;
     allTransactions = loadTransactions();
     if (allTransactions.length === 0) {
       document.getElementById('empty-state').hidden = false;
@@ -64,15 +79,17 @@
     // Load category classifications from ynab-import
     try { categoryMap = JSON.parse(localStorage.getItem(CATEGORIES_KEY)) || {}; } catch (e) { categoryMap = {}; }
 
-    // Build color map for expense groups
+    // Rebuild color map for expense groups (reset first to avoid stale entries)
+    colorMap = {};
     var groups = uniqueValues(allTransactions, 'expenseGroup');
     groups.forEach(function(g, i) { colorMap[g] = COLORS[i % COLORS.length]; });
 
-    // Init all filters as selected, then restore cached filters
-    CATEGORY_OPTIONS.forEach(function(c) { selectedCats.add(c); });
-    uniqueValues(allTransactions, 'account').forEach(function(a) { selectedAccounts.add(a); });
-    uniqueValues(allTransactions, 'expenseType').forEach(function(t) { selectedTypes.add(t); });
-    uniqueValues(allTransactions, 'expenseGroup').forEach(function(g) { selectedGroups.add(g); });
+    // Reset filter sets to "all", then restore any cached filters
+    selectedCats = new Set(CATEGORY_OPTIONS);
+    selectedAccounts = new Set(uniqueValues(allTransactions, 'account'));
+    selectedTypes = new Set(uniqueValues(allTransactions, 'expenseType'));
+    selectedGroups = new Set(uniqueValues(allTransactions, 'expenseGroup'));
+    selectedVendors = new Set();
     loadFilters();
 
     // Set month picker range from data
@@ -85,13 +102,28 @@
       monthInput.max = maxDate.getFullYear() + '-' + String(maxDate.getMonth() + 1).padStart(2, '0');
     }
 
-    setupEventListeners();
     renderFilterCheckboxes();
     renderVendorTags();
     applyFilterUI();
     render();
+  }
 
-    window.addEventListener('resize', debounce(render, 250));
+  // ---- Sub-tab navigation ----
+  function showView(name) {
+    document.querySelectorAll('.ex-subtab-btn').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-view') === name);
+    });
+    var chartsView = document.getElementById('ex-view-charts');
+    var importView = document.getElementById('ex-view-import');
+    if (chartsView) chartsView.hidden = (name !== 'charts');
+    if (importView) importView.hidden = (name !== 'import');
+    if (name === 'charts') refresh();
+  }
+
+  function wireSubTabs() {
+    document.querySelectorAll('.ex-subtab-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() { showView(btn.getAttribute('data-view')); });
+    });
   }
 
   // ---- Load data ----
@@ -1549,10 +1581,10 @@
     // Vendor search
     var vendorInput = document.getElementById('vendor-search');
     var vendorResults = document.getElementById('vendor-results');
-    var allVendors = uniqueValues(allTransactions, 'vendor');
 
     vendorInput.addEventListener('input', function() {
       var q = vendorInput.value.toLowerCase().trim();
+      var allVendors = uniqueValues(allTransactions, 'vendor');
       if (q.length === 0) {
         vendorResults.hidden = true;
         return;
@@ -1671,5 +1703,5 @@
     };
   }
 
-  window.FireExpensesReport = { init: init };
+  window.FireExpensesReport = { init: init, refresh: refresh };
 })();
