@@ -33,6 +33,7 @@ The user also wants a cleaner structure: the charts should be the **default** vi
 - `expenses-report.js` `init()` (line ~34): d3 guard → `COLORS = d3.schemeTableau10` → `loadTransactions()` → **early-return** showing `#empty-state` if no data (so `setupEventListeners()` at line ~88 never runs) → else build colorMap, restore filters, set month picker, wire events, `render()`.
 - Shared storage key `'ynab-import-transactions'`. `ynab-import.js` saves objects `{date:"MM/DD/YYYY", account, vendor, expenseType, expenseGroup, amount:"$x", amountNum:number}`. `expenses-report.js` `loadTransactions()` reads and filters them (`amountNum > 0`, has `date`, category not Income/Asset Purchase/Debt Payment, group not "inflow").
 - Reusable CSS exists: `.chart-type-bar` / `.chart-type-btn` (with `.active`) — a segmented-button pattern to mirror for the sub-tabs.
+- **Persistence (post-server-refactor):** the app now runs behind a local Node server (`server.js`, port **8137**). `scripts/storage-sync.js` loads first, hydrates `localStorage` from `GET /api/state` before `app.js` boots (boot gated on `window.StorageSync.hydrate()`), and mirrors `localStorage` writes to the server. The Expenses scripts still read/write `localStorage` directly — it's a write-through cache, fully hydrated before any module loads — so this design (reading `localStorage` in `refresh()`) is unaffected. The pipeline to "track" is therefore: import → `localStorage` → charts (chart path), with the server as the durable backing store behind `localStorage`.
 
 ## Design
 
